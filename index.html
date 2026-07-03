@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Morris">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1c1410">
+<title>Nine Men's Morris</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #1c1410;
+    --panel: #2a1f18;
+    --board: #c9a36b;
+    --board-edge: #8a6b3f;
+    --line: #5c4023;
+    --p1: #2b2b2f;      /* dark player */
+    --p1-hi: #55555c;
+    --p2: #f4ede0;      /* light player */
+    --p2-hi: #ffffff;
+    --gold: #e0a94e;
+    --danger: #d9534f;
+    --text: #f4ede0;
+    --muted: #b7a78f;
+    --safe-top: env(safe-area-inset-top);
+    --safe-bottom: env(safe-area-inset-bottom);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
+  body {
+    display: flex; flex-direction: column;
+    min-height: 100vh; min-height: 100dvh;
+    padding: calc(var(--safe-top) + 8px) 12px calc(var(--safe-bottom) + 12px);
+  }
+  header {
+    text-align: center;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .pcard {
+    flex: 1;
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid transparent;
+    transition: border-color .2s, box-shadow .2s;
+    min-width: 0;
+  }
+  .pcard.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(224,169,78,.35);
+  }
+  .pchip {
+    width: 26px; height: 26px; border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,.25), inset 0 -2px 3px rgba(0,0,0,.4);
+  }
+  .pchip.p1 { background: radial-gradient(circle at 35% 30%, var(--p1-hi), var(--p1)); }
+  .pchip.p2 { background: radial-gradient(circle at 35% 30%, var(--p2-hi), var(--p2)); }
+  .pinfo { min-width: 0; line-height: 1.15; }
+  .pname { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pstat { font-size: 11px; color: var(--muted); }
+
+  /* Board */
+  .board-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  svg#board {
+    width: 100%;
+    height: auto;
+    max-width: min(94vw, 62vh);
+    max-height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .bg-rect { fill: var(--board); }
+  .grid-line { stroke: var(--line); stroke-width: 1.6; stroke-linecap: round; }
+  .spot {
+    fill: var(--line);
+    cursor: pointer;
+  }
+  .spot-hit { fill: transparent; cursor: pointer; }
+  .spot.empty-target {
+    fill: var(--gold);
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: .35; }
+    50% { opacity: .95; }
+  }
+  .piece {
+    cursor: pointer;
+    transition: transform .12s;
+  }
+  .piece-body { }
+  .piece.selected .sel-ring { opacity: 1; }
+  .sel-ring { opacity: 0; }
+  .piece.removable .rem-ring { opacity: 1; }
+  .rem-ring { opacity: 0; }
+  .piece.mill-glow .piece-shadow { filter: drop-shadow(0 0 5px var(--gold)); }
+  .drop-in { animation: dropIn .28s cubic-bezier(.2,1.3,.5,1); transform-origin: center; }
+  @keyframes dropIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Status message */
+  .status {
+    text-align: center;
+    font-size: 14px;
+    min-height: 20px;
+    margin: 8px 0 4px;
+    color: var(--text);
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .status .accent { color: var(--gold); font-weight: 600; }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  button.btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--board-edge);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+    max-width: 160px;
+  }
+  button.btn:active { transform: scale(.97); }
+  button.btn.primary {
+    background: var(--gold);
+    color: #241a0e;
+    border-color: var(--gold);
+  }
+
+  /* Modal / menu */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,7,5,.82);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  .modal {
+    background: var(--panel);
+    border-radius: 18px;
+    padding: 24px 22px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+    border: 1px solid var(--board-edge);
+  }
+  .modal h2 { margin: 0 0 4px; color: var(--gold); font-size: 22px; }
+  .modal p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+  .modal .group-label { text-align: left; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 14px 2px 6px; }
+  .opt-row { display: flex; gap: 8px; }
+  .opt {
+    flex: 1;
+    background: #1f1710;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 12px 6px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .opt.sel { border-color: var(--gold); background: #33261a; }
+  .opt small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .modal .play-btn {
+    margin-top: 22px;
+    width: 100%;
+    background: var(--gold);
+    color: #241a0e;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .modal .play-btn:active { transform: scale(.98); }
+  .result-emoji { font-size: 44px; margin-bottom: 4px; }
+
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Nine Men's Morris</h1>
+  </header>
+
+  <div class="scoreboard">
+    <div class="pcard" id="card1">
+      <div class="pchip p1"></div>
+      <div class="pinfo">
+        <div class="pname" id="name1">You</div>
+        <div class="pstat" id="stat1">In hand: 9</div>
+      </div>
+    </div>
+    <div class="pcard" id="card2">
+      <div class="pchip p2"></div>
+      <div class="pinfo">
+        <div class="pname" id="name2">AI</div>
+        <div class="pstat" id="stat2">In hand: 9</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <svg id="board" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg" aria-label="Game board"></svg>
+  </div>
+
+  <div class="status" id="status">Loading…</div>
+
+  <div class="controls">
+    <button class="btn" id="undoBtn">Undo</button>
+    <button class="btn primary" id="menuBtn">New Game</button>
+  </div>
+
+  <div class="hint">Tip: add to Home Screen for fullscreen play.</div>
+
+  <!-- Setup / Result overlay -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <!-- content injected -->
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+/* ---------- Board geometry ---------- */
+// 24 points, coordinates on a 0..6 grid scaled to SVG 700x700 with margin.
+const MARGIN = 70, SPAN = 560; // grid 0..6 -> MARGIN..MARGIN+SPAN
+const G = c => MARGIN + (c / 6) * SPAN;
+// [col,row] for each of the 24 points
+const GRID = [
+  [0,0],[3,0],[6,0],          // 0 1 2
+  [1,1],[3,1],[5,1],          // 3 4 5
+  [2,2],[3,2],[4,2],          // 6 7 8
+  [0,3],[1,3],[2,3],[4,3],[5,3],[6,3], // 9 10 11 12 13 14
+  [2,4],[3,4],[4,4],          // 15 16 17
+  [1,5],[3,5],[5,5],          // 18 19 20
+  [0,6],[3,6],[6,6]           // 21 22 23
+];
+const POS = GRID.map(([c,r]) => [G(c), G(r)]);
+
+const ADJ = [
+  [1,9],[0,2,4],[1,14],
+  [4,10],[1,3,5,7],[4,13],
+  [7,11],[4,6,8],[7,12],
+  [0,10,21],[3,9,11,18],[6,10,15],[8,13,17],[5,12,14],[2,13,23],
+  [11,16],[15,17,19],[12,16],
+  [10,19],[16,18,20,22],[13,19],
+  [9,22],[19,21,23],[14,22]
+];
+
+const MILLS = [
+  [0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14],[15,16,17],[18,19,20],[21,22,23],
+  [0,9,21],[3,10,18],[6,11,15],[1,4,7],[16,19,22],[8,12,17],[5,13,20],[2,14,23]
+];
+// mills each point belongs to (precomputed)
+const MILLS_OF = Array.from({length:24}, () => []);
+MILLS.forEach((m,i) => m.forEach(p => MILLS_OF[p].push(i)));
+
+// square-edge line segments (for drawing the board lines between adjacent points)
+const LINES = [];
+{
+  const seen = new Set();
+  for (let a=0;a<24;a++) for (const b of ADJ[a]) {
+    const key = a<b ? a+'-'+b : b+'-'+a;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    LINES.push([a,b]);
+  }
+}
+
+/* ---------- Game state ---------- */
+const EMPTY = 0, P1 = 1, P2 = 2;
+const PHASE_PLACE = 'place', PHASE_MOVE = 'move';
+
+let state = null;      // current game state
+let history = [];      // for undo (snapshots)
+let config = { mode: 'ai', difficulty: 'medium', human: P1 };
+let selected = -1;     // selected piece index (move phase)
+let removalMode = false;
+let busy = false;      // during AI thinking / animation lock
+
+function freshState() {
+  return {
+    board: new Array(24).fill(EMPTY),
+    turn: P1,
+    hand: { 1: 9, 2: 9 },       // pieces still to place
+    onBoard: { 1: 0, 2: 0 },
+    phase: PHASE_PLACE,
+    awaitingRemoval: false,
+    winner: 0,
+    lastMill: [],
+  };
+}
+
+/* ---------- Rules helpers ---------- */
+function opponent(p) { return p === P1 ? P2 : P1; }
+
+function formsMill(board, pos, player) {
+  for (const mi of MILLS_OF[pos]) {
+    const m = MILLS[mi];
+    if (m.every(p => board[p] === player)) return true;
+  }
+  return false;
+}
+
+function millsCompletedBy(board, pos, player) {
+  // returns list of mill indices fully owned by player that include pos
+  const res = [];
+  for (const mi of MILLS_OF[pos]) {
+    if (MILLS[mi].every(p => board[p] === player)) res.push(mi);
+  }
+  return res;
+}
+
+function inAnyMill(board, pos) {
+  const player = board[pos];
+  if (!player) return false;
+  return MILLS_OF[pos].some(mi => MILLS[mi].every(p => board[p] === player));
+}
+
+function removableTargets(board, victim) {
+  // opponent pieces that can be removed: not in a mill, unless all are in mills
+  const pieces = [];
+  for (let i=0;i<24;i++) if (board[i] === victim) pieces.push(i);
+  const nonMill = pieces.filter(p => !inAnyMill(board, p));
+  return nonMill.length ? nonMill : pieces;
+}
+
+function canFly(st, player) {
+  return st.hand[player] === 0 && st.onBoard[player] === 3;
+}
+
+function legalMovesFor(st, player) {
+  // returns list of moves. Move: {type:'place'|'move', from?, to}
+  const moves = [];
+  const b = st.board;
+  if (st.hand[player] > 0) {
+    for (let i=0;i<24;i++) if (b[i] === EMPTY) moves.push({type:'place', to:i});
+  } else {
+    const fly = st.onBoard[player] === 3;
+    for (let i=0;i<24;i++) {
+      if (b[i] !== player) continue;
+      const dests = fly ? allEmpty(b) : ADJ[i].filter(j => b[j] === EMPTY);
+      for (const d of dests) moves.push({type:'move', from:i, to:d});
+    }
+  }
+  return moves;
+}
+function allEmpty(b) { const r=[]; for(let i=0;i<24;i++) if(b[i]===EMPTY) r.push(i); return r; }
+
+function hasAnyMove(st, player) {
+  if (st.hand[player] > 0) return st.board.includes(EMPTY);
+  if (st.onBoard[player] === 3) return st.board.includes(EMPTY);
+  for (let i=0;i<24;i++) {
+    if (st.board[i] === player && ADJ[i].some(j => st.board[j] === EMPTY)) return true;
+  }
+  return false;
+}
+
+function checkGameEnd(st) {
+  // called at start of a player's turn to see if they've lost
+  const p = st.turn;
+  if (st.hand[p] === 0 && st.onBoard[p] < 3) { st.winner = opponent(p); return true; }
+  if (!hasAnyMove(st, p)) { st.winner = opponent(p); return true; }
+  return false;
+}
+
+/* ---------- Applying moves (mutates a state clone) ---------- */
+function cloneState(st) {
+  return {
+    board: st.board.slice(),
+    turn: st.turn,
+    hand: { 1: st.hand[1], 2: st.hand[2] },
+    onBoard: { 1: st.onBoard[1], 2: st.onBoard[2] },
+    phase: st.phase,
+    awaitingRemoval: st.awaitingRemoval,
+    winner: st.winner,
+    lastMill: st.lastMill.slice(),
+  };
+}
+
+// Apply a placement or move (no removal yet). Returns {mill:boolean}
+function applyPlaceOrMove(st, move) {
+  const p = st.turn;
+  if (move.type === 'place') {
+    st.board[move.to] = p;
+    st.hand[p]--;
+    st.onBoard[p]++;
+  } else {
+    st.board[move.from] = EMPTY;
+    st.board[move.to] = p;
+  }
+  if (st.hand[P1] === 0 && st.hand[P2] === 0) st.phase = PHASE_MOVE;
+  const mills = millsCompletedBy(st.board, move.to, p);
+  st.lastMill = mills.length ? MILLS[mills[0]].slice() : [];
+  return { mill: mills.length > 0 };
+}
+
+function applyRemoval(st, pos) {
+  const victim = st.board[pos];
+  st.board[pos] = EMPTY;
+  st.onBoard[victim]--;
+}
+
+/* ---------- AI (minimax w/ alpha-beta) ---------- */
+// We flatten a turn into: choose place/move, and if it makes a mill, choose removal.
+// For search we evaluate resulting states.
+
+function generateFullMoves(st, player) {
+  // returns array of {move, removals:[pos]|[null]} — full turns
+  const results = [];
+  const base = legalMovesFor(st, player);
+  for (const mv of base) {
+    const sim = cloneState(st);
+    sim.turn = player;
+    const { mill } = applyPlaceOrMove(sim, mv);
+    if (mill) {
+      const targets = removableTargets(sim.board, opponent(player));
+      if (targets.length === 0) {
+        results.push({ move: mv, removal: null });
+      } else {
+        for (const t of targets) results.push({ move: mv, removal: t });
+      }
+    } else {
+      results.push({ move: mv, removal: null });
+    }
+  }
+  return results;
+}
+
+function applyFullTurn(st, full, player) {
+  st.turn = player;
+  applyPlaceOrMove(st, full.move);
+  if (full.removal != null) applyRemoval(st, full.removal);
+  st.turn = opponent(player);
+}
+
+function evaluate(st, forPlayer) {
+  // positive = good for forPlayer
+  const opp = opponent(forPlayer);
+  // terminal checks
+  const myPieces = st.onBoard[forPlayer] + st.hand[forPlayer];
+  const opPieces = st.onBoard[opp] + st.hand[opp];
+  if (st.hand[forPlayer] === 0 && st.onBoard[forPlayer] < 3) return -100000;
+  if (st.hand[opp] === 0 && st.onBoard[opp] < 3) return 100000;
+  if (st.hand[forPlayer] === 0 && !hasAnyMove(st, forPlayer)) return -90000;
+  if (st.hand[opp] === 0 && !hasAnyMove(st, opp)) return 90000;
+
+  let score = 0;
+  // material
+  score += (myPieces - opPieces) * 100;
+
+  // mills
+  let myMills = 0, opMills = 0;
+  for (const m of MILLS) {
+    if (m.every(p => st.board[p] === forPlayer)) myMills++;
+    else if (m.every(p => st.board[p] === opp)) opMills++;
+  }
+  score += (myMills - opMills) * 26;
+
+  // "almost mills" (2 of 3 + empty) and blocked-opponent mobility
+  let myTwo = 0, opTwo = 0;
+  for (const m of MILLS) {
+    let mine=0, theirs=0, empt=0;
+    for (const p of m) {
+      if (st.board[p]===forPlayer) mine++;
+      else if (st.board[p]===opp) theirs++;
+      else empt++;
+    }
+    if (mine===2 && empt===1) myTwo++;
+    if (theirs===2 && empt===1) opTwo++;
+  }
+  score += (myTwo - opTwo) * 12;
+
+  // mobility
+  const myMob = countMobility(st, forPlayer);
+  const opMob = countMobility(st, opp);
+  score += (myMob - opMob) * 3;
+
+  return score;
+}
+
+function countMobility(st, player) {
+  if (st.hand[player] > 0) return 0; // placement phase mobility less relevant
+  if (st.onBoard[player] === 3) return 12;
+  let c = 0;
+  for (let i=0;i<24;i++) if (st.board[i]===player) c += ADJ[i].filter(j=>st.board[j]===EMPTY).length;
+  return c;
+}
+
+function minimax(st, depth, alpha, beta, maxPlayer, rootPlayer) {
+  const toMove = st.turn;
+  // terminal / depth
+  const term = (st.hand[toMove]===0 && st.onBoard[toMove]<3) || (st.hand[toMove]===0 && !hasAnyMove(st, toMove));
+  if (depth === 0 || term) return evaluate(st, rootPlayer);
+
+  const full = generateFullMoves(st, toMove);
+  if (full.length === 0) return evaluate(st, rootPlayer);
+
+  const maximizing = (toMove === rootPlayer);
+  if (maximizing) {
+    let best = -Infinity;
+    for (const f of full) {
+      const ns = cloneState(st);
+      applyFullTurn(ns, f, toMove);
+      const val = minimax(ns, depth-1, alpha, beta, false, rootPlayer);
+      if (val > best) best = val;
+      if (best > alpha) alpha = best;
+      if (beta <= alpha) break;
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (const f of full) {
+      const ns = cloneState(st);
+      applyFullTurn(ns, f, toMove);
+      const val = minimax(ns, depth-1, alpha, beta, true, rootPlayer);
+      if (val < best) best = val;
+      if (best < beta) beta = best;
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+}
+
+function orderMoves(st, full, player) {
+  // heuristic ordering: mills/removals first
+  return full.map(f => {
+    let s = 0;
+    if (f.removal != null) s += 1000;
+    // prefer central/high-degree points
+    s += ADJ[f.move.to].length;
+    return { f, s };
+  }).sort((a,b) => b.s - a.s).map(x => x.f);
+}
+
+function aiChooseMove(st, player, depth) {
+  let full = generateFullMoves(st, player);
+  if (full.length === 0) return null;
+  full = orderMoves(st, full, player);
+  let best = -Infinity, bestMoves = [];
+  let alpha = -Infinity, beta = Infinity;
+  for (const f of full) {
+    const ns = cloneState(st);
+    applyFullTurn(ns, f, player);
+    const val = minimax(ns, depth-1, alpha, beta, false, player);
+    if (val > best) { best = val; bestMoves = [f]; }
+    else if (val === best) bestMoves.push(f);
+    if (best > alpha) alpha = best;
+  }
+  // pick deterministically-ish among ties (favor first / slight variety by index)
+  return bestMoves[pickIndex(bestMoves.length)];
+}
+
+let rngSeed = 1234567;
+function rng() { // small deterministic-ish PRNG so no Date/Math.random reliance issues
+  rngSeed = (rngSeed * 1103515245 + 12345) & 0x7fffffff;
+  return rngSeed / 0x7fffffff;
+}
+function pickIndex(n) { return Math.floor(rng() * n) % n; }
+
+function difficultyDepth() {
+  switch (config.difficulty) {
+    case 'easy': return 1;
+    case 'medium': return 3;
+    case 'hard': return 5;
+    default: return 3;
+  }
+}
+
+/* ---------- Rendering ---------- */
+const svg = document.getElementById('board');
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function buildBoardStatic() {
+  svg.innerHTML = '';
+  // background
+  const bg = document.createElementNS(SVGNS,'rect');
+  bg.setAttribute('x','8'); bg.setAttribute('y','8');
+  bg.setAttribute('width','684'); bg.setAttribute('height','684');
+  bg.setAttribute('rx','20');
+  bg.setAttribute('class','bg-rect');
+  svg.appendChild(bg);
+
+  // lines
+  const gline = document.createElementNS(SVGNS,'g');
+  for (const [a,b] of LINES) {
+    const l = document.createElementNS(SVGNS,'line');
+    l.setAttribute('x1',POS[a][0]); l.setAttribute('y1',POS[a][1]);
+    l.setAttribute('x2',POS[b][0]); l.setAttribute('y2',POS[b][1]);
+    l.setAttribute('class','grid-line');
+    gline.appendChild(l);
+  }
+  svg.appendChild(gline);
+
+  // spots + hit areas + piece layer
+  const gspot = document.createElementNS(SVGNS,'g');
+  for (let i=0;i<24;i++) {
+    const c = document.createElementNS(SVGNS,'circle');
+    c.setAttribute('cx',POS[i][0]); c.setAttribute('cy',POS[i][1]);
+    c.setAttribute('r','7');
+    c.setAttribute('class','spot');
+    c.dataset.spot = i;
+    gspot.appendChild(c);
+  }
+  svg.appendChild(gspot);
+
+  const gpiece = document.createElementNS(SVGNS,'g');
+  gpiece.setAttribute('id','pieceLayer');
+  svg.appendChild(gpiece);
+
+  // large hit targets on top
+  const ghit = document.createElementNS(SVGNS,'g');
+  for (let i=0;i<24;i++) {
+    const h = document.createElementNS(SVGNS,'circle');
+    h.setAttribute('cx',POS[i][0]); h.setAttribute('cy',POS[i][1]);
+    h.setAttribute('r','34');
+    h.setAttribute('class','spot-hit');
+    h.dataset.hit = i;
+    h.addEventListener('click', () => onPointTap(i));
+    ghit.appendChild(h);
+  }
+  svg.appendChild(ghit);
+}
+
+function makePiece(i, player, animate) {
+  const g = document.createElementNS(SVGNS,'g');
+  g.setAttribute('class','piece' + (animate ? ' drop-in' : ''));
+  g.dataset.piece = i;
+  const [x,y] = POS[i];
+  g.setAttribute('transform', `translate(${x} ${y})`);
+
+  // removable outer ring
+  const rem = document.createElementNS(SVGNS,'circle');
+  rem.setAttribute('r','29'); rem.setAttribute('fill','none');
+  rem.setAttribute('stroke','var(--danger)'); rem.setAttribute('stroke-width','3');
+  rem.setAttribute('stroke-dasharray','5 4');
+  rem.setAttribute('class','rem-ring');
+  g.appendChild(rem);
+
+  // selected ring
+  const sel = document.createElementNS(SVGNS,'circle');
+  sel.setAttribute('r','29'); sel.setAttribute('fill','none');
+  sel.setAttribute('stroke','var(--gold)'); sel.setAttribute('stroke-width','3.5');
+  sel.setAttribute('class','sel-ring');
+  g.appendChild(sel);
+
+  const shadowWrap = document.createElementNS(SVGNS,'g');
+  shadowWrap.setAttribute('class','piece-shadow');
+
+  const body = document.createElementNS(SVGNS,'circle');
+  body.setAttribute('r','23');
+  body.setAttribute('class','piece-body');
+  body.setAttribute('fill', player === P1 ? 'url(#gp1)' : 'url(#gp2)');
+  body.setAttribute('stroke', player === P1 ? '#000' : '#c9b98f');
+  body.setAttribute('stroke-width','1');
+  shadowWrap.appendChild(body);
+
+  // subtle inner ring detail
+  const inner = document.createElementNS(SVGNS,'circle');
+  inner.setAttribute('r','15'); inner.setAttribute('fill','none');
+  inner.setAttribute('stroke', player === P1 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)');
+  inner.setAttribute('stroke-width','2');
+  shadowWrap.appendChild(inner);
+
+  g.appendChild(shadowWrap);
+  g.addEventListener('click', (e) => { e.stopPropagation(); onPieceTap(i); });
+  return g;
+}
+
+function ensureGradients() {
+  const defs = document.createElementNS(SVGNS,'defs');
+  defs.innerHTML = `
+    <radialGradient id="gp1" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#5a5a62"/>
+      <stop offset="55%" stop-color="#33333a"/>
+      <stop offset="100%" stop-color="#161619"/>
+    </radialGradient>
+    <radialGradient id="gp2" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1e8d6"/>
+      <stop offset="100%" stop-color="#cdbf9f"/>
+    </radialGradient>`;
+  svg.appendChild(defs);
+}
+
+function render(animateIndex) {
+  const layer = document.getElementById('pieceLayer');
+  layer.innerHTML = '';
+  for (let i=0;i<24;i++) {
+    if (state.board[i] !== EMPTY) {
+      layer.appendChild(makePiece(i, state.board[i], i === animateIndex));
+    }
+  }
+  updateInteractionHints();
+  updateScoreboard();
+}
+
+function updateInteractionHints() {
+  // clear
+  svg.querySelectorAll('.spot').forEach(s => s.classList.remove('empty-target'));
+  svg.querySelectorAll('.piece').forEach(p => { p.classList.remove('selected','removable'); });
+
+  const humanTurn = isHumanTurn();
+
+  if (removalMode && humanTurn) {
+    const targets = removableTargets(state.board, opponent(state.turn));
+    targets.forEach(t => {
+      const p = svg.querySelector(`.piece[data-piece="${t}"]`);
+      if (p) p.classList.add('removable');
+    });
+    return;
+  }
+
+  if (!humanTurn || state.winner) return;
+
+  if (state.phase === PHASE_PLACE) {
+    for (let i=0;i<24;i++) if (state.board[i]===EMPTY) {
+      const s = svg.querySelector(`.spot[data-spot="${i}"]`);
+      if (s) s.classList.add('empty-target');
+    }
+  } else {
+    if (selected >= 0) {
+      const sp = svg.querySelector(`.piece[data-piece="${selected}"]`);
+      if (sp) sp.classList.add('selected');
+      const fly = canFly(state, state.turn);
+      const dests = fly ? allEmpty(state.board) : ADJ[selected].filter(j=>state.board[j]===EMPTY);
+      dests.forEach(d => {
+        const s = svg.querySelector(`.spot[data-spot="${d}"]`);
+        if (s) s.classList.add('empty-target');
+      });
+    }
+  }
+}
+
+function updateScoreboard() {
+  document.getElementById('stat1').textContent = statLine(P1);
+  document.getElementById('stat2').textContent = statLine(P2);
+  document.getElementById('card1').classList.toggle('active', state.turn===P1 && !state.winner);
+  document.getElementById('card2').classList.toggle('active', state.turn===P2 && !state.winner);
+}
+function statLine(p) {
+  const hand = state.hand[p], on = state.onBoard[p];
+  if (hand > 0) return `In hand: ${hand} · Board: ${on}`;
+  let s = `On board: ${on}`;
+  if (on === 3 && !state.winner) s += ' · Flying!';
+  return s;
+}
+
+/* ---------- Interaction ---------- */
+function isHumanTurn() {
+  if (config.mode === 'local') return true;
+  return state.turn === config.human;
+}
+
+function onPointTap(i) {
+  if (busy || state.winner) return;
+  if (!isHumanTurn()) return;
+
+  if (removalMode) {
+    // large hit targets sit above pieces, so removal taps land here
+    const targets = removableTargets(state.board, opponent(state.turn));
+    if (targets.includes(i)) {
+      pushHistory();
+      applyRemoval(state, i);
+      removalMode = false;
+      afterAction();
+    }
+    return;
+  }
+
+  if (state.phase === PHASE_PLACE) {
+    if (state.board[i] === EMPTY) {
+      doHumanPlaceOrMove({type:'place', to:i});
+    }
+    return;
+  }
+  // move phase
+  if (selected >= 0) {
+    const fly = canFly(state, state.turn);
+    const ok = state.board[i]===EMPTY && (fly || ADJ[selected].includes(i));
+    if (ok) {
+      doHumanPlaceOrMove({type:'move', from:selected, to:i});
+      selected = -1;
+    } else if (state.board[i] === state.turn) {
+      selected = i; updateInteractionHints();
+    } else {
+      selected = -1; updateInteractionHints();
+    }
+  } else if (state.board[i] === state.turn) {
+    selected = i; updateInteractionHints();
+  }
+}
+
+function onPieceTap(i) {
+  // Note: large hit targets normally intercept taps and route to onPointTap.
+  // This handler is a fallback for environments where the piece receives the tap.
+  if (busy || state.winner) return;
+  if (!isHumanTurn()) return;
+
+  if (removalMode) { onPointTap(i); return; }
+
+  if (state.phase === PHASE_MOVE) {
+    if (state.board[i] === state.turn) {
+      selected = (selected === i) ? -1 : i;
+      updateInteractionHints();
+    } else if (selected >= 0 && state.board[i] === EMPTY) {
+      onPointTap(i);
+    }
+  }
+}
+
+function doHumanPlaceOrMove(move) {
+  pushHistory();
+  const { mill } = applyPlaceOrMove(state, move);
+  render(move.to);
+  if (mill) {
+    const targets = removableTargets(state.board, opponent(state.turn));
+    if (targets.length > 0) {
+      removalMode = true;
+      setStatus(`<span class="accent">Mill!</span> Tap an opponent's piece to remove.`);
+      flashMill();
+      updateInteractionHints();
+      return;
+    }
+  }
+  afterAction();
+}
+
+function afterAction() {
+  // switch turn
+  state.turn = opponent(state.turn);
+  selected = -1;
+  render();
+  // check if new player has lost
+  if (checkGameEnd(state)) {
+    endGame();
+    return;
+  }
+  updateStatus();
+  maybeAIMove();
+}
+
+function flashMill() {
+  if (!state.lastMill.length) return;
+  state.lastMill.forEach(p => {
+    const el = svg.querySelector(`.piece[data-piece="${p}"]`);
+    if (el) {
+      el.classList.add('mill-glow');
+      setTimeout(() => el.classList.remove('mill-glow'), 900);
+    }
+  });
+}
+
+/* ---------- AI turn ---------- */
+function maybeAIMove() {
+  if (config.mode !== 'ai') return;
+  if (state.turn !== opponent(config.human)) return;
+  if (state.winner) return;
+  busy = true;
+  setStatus(`<span class="accent">${playerName(state.turn)}</span> is thinking…`);
+  // let UI paint first
+  setTimeout(() => {
+    const depth = difficultyDepth();
+    const full = aiChooseMove(state, state.turn, depth);
+    if (!full) { busy = false; return; }
+    // apply move with animation
+    const mover = state.turn;
+    applyPlaceOrMove(state, full.move);
+    render(full.move.to);
+    if (full.removal != null) {
+      flashMill();
+      setStatus(`<span class="accent">${playerName(mover)}</span> made a mill!`);
+      setTimeout(() => {
+        applyRemoval(state, full.removal);
+        render();
+        finishAITurn();
+      }, 650);
+    } else {
+      finishAITurn();
+    }
+  }, 260);
+}
+
+function finishAITurn() {
+  state.turn = opponent(state.turn);
+  busy = false;
+  render();
+  if (checkGameEnd(state)) { endGame(); return; }
+  updateStatus();
+  // in case AI vs AI is ever enabled, but here human is next
+  maybeAIMove();
+}
+
+/* ---------- Status ---------- */
+function playerName(p) {
+  if (config.mode === 'local') return p===P1 ? 'Dark' : 'Light';
+  return p === config.human ? 'You' : 'AI';
+}
+function setStatus(html) { document.getElementById('status').innerHTML = html; }
+
+function updateStatus() {
+  if (state.winner) return;
+  const name = playerName(state.turn);
+  const who = isHumanTurn() && config.mode==='ai' ? 'Your' : `${name}'s`;
+  if (state.phase === PHASE_PLACE) {
+    setStatus(`<span class="accent">${who==='Your'?'Your':name+"'s"} turn</span> — place a piece (${state.hand[state.turn]} left)`);
+  } else {
+    const fly = canFly(state, state.turn) ? ' — flying' : '';
+    setStatus(`<span class="accent">${who==='Your'?'Your':name+"'s"} turn</span> — move a piece${fly}`);
+  }
+}
+
+/* ---------- History / Undo ---------- */
+function pushHistory() {
+  history.push({ snap: cloneState(state), removalMode, selected });
+  if (history.length > 200) history.shift();
+}
+function undo() {
+  if (busy) return;
+  if (config.mode === 'ai') {
+    // undo back to the last human decision point (pop until it's human's turn & no removal pending)
+    if (history.length === 0) return;
+    // pop one full round: revert to a state where human is to move
+    let target = null;
+    while (history.length) {
+      const h = history.pop();
+      target = h;
+      if (h.snap.turn === config.human && !h.removalMode) break;
+    }
+    if (target) {
+      state = target.snap;
+      removalMode = false;
+      selected = -1;
+      busy = false;
+    }
+  } else {
+    const h = history.pop();
+    if (!h) return;
+    state = h.snap;
+    removalMode = h.removalMode;
+    selected = h.selected;
+  }
+  hideOverlay();
+  render();
+  if (removalMode) {
+    setStatus(`<span class="accent">Mill!</span> Tap an opponent's piece to remove.`);
+  } else {
+    updateStatus();
+  }
+}
+
+/* ---------- Game start / end ---------- */
+function startGame() {
+  state = freshState();
+  history = [];
+  selected = -1;
+  removalMode = false;
+  busy = false;
+  // seed rng from config to vary AI a little between games without Date/random
+  rngSeed = (config.difficulty.length * 7919 + history.length * 31 + 1234567) & 0x7fffffff;
+  hideOverlay();
+  setNames();
+  render();
+  updateStatus();
+  maybeAIMove();
+}
+
+function setNames() {
+  if (config.mode === 'local') {
+    document.getElementById('name1').textContent = 'Dark';
+    document.getElementById('name2').textContent = 'Light';
+  } else {
+    document.getElementById('name1').textContent = config.human===P1 ? 'You' : 'AI';
+    document.getElementById('name2').textContent = config.human===P1 ? 'AI' : 'You';
+  }
+}
+
+function endGame() {
+  render();
+  const w = state.winner;
+  let title, emoji, sub;
+  if (config.mode === 'ai') {
+    if (w === config.human) { title = 'You win!'; emoji = '🏆'; sub = 'Well played.'; }
+    else { title = 'AI wins'; emoji = '🤖'; sub = 'Try again?'; }
+  } else {
+    title = `${playerName(w)} wins!`;
+    emoji = '🏆';
+    sub = w===P1 ? 'Dark takes it.' : 'Light takes it.';
+  }
+  setStatus(`<span class="accent">${title}</span>`);
+  showResult(title, emoji, sub);
+}
+
+/* ---------- Overlay / Menu ---------- */
+const overlay = document.getElementById('overlay');
+const modal = document.getElementById('modal');
+
+let menuSel = { mode: 'ai', difficulty: 'medium', side: 'p1' };
+
+function showMenu() {
+  menuSel = { mode: config.mode, difficulty: config.difficulty, side: config.human===P1?'p1':'p2' };
+  modal.innerHTML = `
+    <h2>Nine Men's Morris</h2>
+    <p class="sub">Choose how you'd like to play</p>
+
+    <div class="group-label">Opponent</div>
+    <div class="opt-row" id="modeRow">
+      <div class="opt" data-mode="ai">vs Computer</div>
+      <div class="opt" data-mode="local">2 Players<small>same device</small></div>
+    </div>
+
+    <div id="diffWrap">
+      <div class="group-label">Difficulty</div>
+      <div class="opt-row" id="diffRow">
+        <div class="opt" data-diff="easy">Easy</div>
+        <div class="opt" data-diff="medium">Medium</div>
+        <div class="opt" data-diff="hard">Hard</div>
+      </div>
+      <div class="group-label">You play</div>
+      <div class="opt-row" id="sideRow">
+        <div class="opt" data-side="p1">Dark<small>moves first</small></div>
+        <div class="opt" data-side="p2">Light<small>moves second</small></div>
+      </div>
+    </div>
+
+    <button class="play-btn" id="playBtn">Start Game</button>
+  `;
+  wireMenu();
+  refreshMenu();
+  showOverlay();
+}
+
+function wireMenu() {
+  modal.querySelectorAll('[data-mode]').forEach(el =>
+    el.addEventListener('click', () => { menuSel.mode = el.dataset.mode; refreshMenu(); }));
+  modal.querySelectorAll('[data-diff]').forEach(el =>
+    el.addEventListener('click', () => { menuSel.difficulty = el.dataset.diff; refreshMenu(); }));
+  modal.querySelectorAll('[data-side]').forEach(el =>
+    el.addEventListener('click', () => { menuSel.side = el.dataset.side; refreshMenu(); }));
+  modal.querySelector('#playBtn').addEventListener('click', () => {
+    config.mode = menuSel.mode;
+    config.difficulty = menuSel.difficulty;
+    config.human = menuSel.side === 'p1' ? P1 : P2;
+    startGame();
+  });
+}
+
+function refreshMenu() {
+  modal.querySelectorAll('[data-mode]').forEach(el =>
+    el.classList.toggle('sel', el.dataset.mode === menuSel.mode));
+  modal.querySelectorAll('[data-diff]').forEach(el =>
+    el.classList.toggle('sel', el.dataset.diff === menuSel.difficulty));
+  modal.querySelectorAll('[data-side]').forEach(el =>
+    el.classList.toggle('sel', el.dataset.side === menuSel.side));
+  modal.querySelector('#diffWrap').style.display = menuSel.mode === 'ai' ? 'block' : 'none';
+}
+
+function showResult(title, emoji, sub) {
+  modal.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <h2>${title}</h2>
+    <p class="sub">${sub}</p>
+    <button class="play-btn" id="againBtn">Play Again</button>
+    <button class="play-btn" id="changeBtn" style="margin-top:10px;background:#33261a;color:var(--text);">Change Settings</button>
+  `;
+  modal.querySelector('#againBtn').addEventListener('click', startGame);
+  modal.querySelector('#changeBtn').addEventListener('click', showMenu);
+  showOverlay();
+}
+
+function showOverlay() { overlay.classList.remove('hidden'); }
+function hideOverlay() { overlay.classList.add('hidden'); }
+
+/* ---------- Wire up ---------- */
+document.getElementById('menuBtn').addEventListener('click', showMenu);
+document.getElementById('undoBtn').addEventListener('click', undo);
+
+buildBoardStatic();   // clears the svg, so build the board first…
+ensureGradients();    // …then append the gradient defs (survives the clear)
+// initial menu
+config = { mode: 'ai', difficulty: 'medium', human: P1 };
+state = freshState();
+render();
+showMenu();
+
+// prevent double-tap zoom / pinch on iOS
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// Register service worker for offline play
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
