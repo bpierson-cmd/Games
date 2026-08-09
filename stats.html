@@ -231,6 +231,70 @@
   }
   footer .ft-tag { font-family: var(--serif); font-style: italic; font-size: 15px; color: #f7f7f7; margin-bottom: 4px; }
 
+  /* ---------- Section badges & learn blocks ---------- */
+  .sec-badge {
+    display: inline-block; background: var(--navy); color: #f7f7f7;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 10px; margin: 22px 0 10px;
+  }
+  .learn { background: var(--card); border: 1px solid var(--rule); padding: 4px 16px 8px; }
+  .learn h4 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 12px 0 4px; }
+  .learn p, .learn li { color: var(--carbon); font-size: 14.5px; margin: 6px 0; }
+  .learn ul { margin: 6px 0; padding-left: 20px; }
+  .learn, .quizbox, .explainer-cap { -webkit-user-select: text; user-select: text; }
+  .learn .kt { font-weight: 700; color: var(--navy); }
+
+  /* ---------- Explainer player ---------- */
+  .explainer { padding: 10px; }
+  .explainer canvas { display: block; width: 100%; background: var(--paper); }
+  .explainer-cap {
+    min-height: 58px; font-size: 14px; color: var(--carbon);
+    padding: 10px 6px 4px; line-height: 1.45;
+  }
+  .explainer-bar { display: flex; align-items: center; gap: 8px; padding: 4px 2px 2px; }
+  .xbtn {
+    background: var(--navy); color: #f7f7f7; border: none; cursor: pointer;
+    width: 40px; height: 40px; font-size: 15px; font-family: var(--sans);
+  }
+  .xbtn.ghost { background: var(--card); color: var(--navy); border: 1px solid var(--rule); }
+  .xbtn.on { background: var(--carbon); color: #f7f7f7; border: none; }
+  .xdots { flex: 1; display: flex; gap: 6px; justify-content: center; }
+  .xdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
+  .xdots i.cur { background: var(--navy); }
+  .xdots i.seen { background: var(--slate); }
+
+  /* ---------- Quiz ---------- */
+  .quizbox { padding: 6px 16px 16px; }
+  .qq { border-top: 1px solid var(--rule); padding: 12px 0 4px; }
+  .qq:first-of-type { border-top: none; }
+  .qq .qtext { font-size: 14.5px; font-weight: 700; color: var(--navy); margin: 0 0 8px; }
+  .qopt {
+    display: block; width: 100%; text-align: left; background: var(--paper);
+    border: 1px solid var(--rule); color: var(--carbon); font-family: var(--sans);
+    font-size: 14px; padding: 10px 12px; margin: 6px 0; cursor: pointer;
+  }
+  .qopt.correct { background: #eef3ee; border-color: #4d7c54; color: #2c4630; font-weight: 700; }
+  .qopt.wrong { background: #f6ecec; border-color: var(--brick); color: var(--brick); }
+  .qopt[disabled] { cursor: default; opacity: 0.85; }
+  .qexp { font-size: 13px; color: var(--muted); margin: 6px 0 8px; padding-left: 2px; display: none; }
+  .qexp.show { display: block; }
+  .qscore { font-size: 14px; font-weight: 700; color: var(--navy); padding: 12px 0 0; }
+  .qretake { margin-top: 8px; }
+
+  /* ---------- Progress ---------- */
+  .progress-wrap { max-width: 420px; margin: 18px auto 0; }
+  .progress-track { height: 6px; background: var(--rule); }
+  .progress-fill { height: 6px; background: var(--navy); width: 0; transition: width .4s; }
+  .progress-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 6px; text-align: center; }
+  .lc-status { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: var(--slate); margin-top: 4px; }
+  .lc-status .done { color: #4d7c54; }
+
+  /* ---------- Watch-more links ---------- */
+  .watch { background: var(--card); border: 1px solid var(--rule); padding: 10px 16px 14px; }
+  .watch a { display: block; color: var(--navy); font-size: 14px; font-weight: 500; padding: 7px 0; text-decoration: none; border-top: 1px solid var(--paper); }
+  .watch a:first-of-type { border-top: none; }
+  .watch .wnote { font-size: 12px; color: var(--muted); margin: 4px 0 2px; }
+
   /* ---------- Responsive (desktop) ---------- */
   @media (min-width: 900px) {
     .wrap { max-width: 1020px; }
@@ -256,59 +320,13 @@
     <div class="hero">
       <span class="badge">An EHP Capital Field Guide</span>
       <h1>Applied Statistics,<br>Hands-On</h1>
-      <p>Six interactive lessons built around the numbers we work with every day — rents, returns, and renovations. No math background needed: drag, sample, and see.</p>
-      <div class="dotgrid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p>A complete course in applied statistics built around the numbers we work with every day — rents, returns, and renovations. Eight lessons, each with an animated explainer, hands-on lab, and quiz — then a final exam. No math background needed.</p>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="progress-label" id="prog-label">Course progress: 0%</div>
+      </div>
     </div>
-    <nav class="cards">
-      <a class="lesson-card" href="#describe">
-        <div class="lc-num">01</div>
-        <div class="lc-body">
-          <div class="lc-title">Describing Data</div>
-          <div class="lc-teaser">Mean, median, and spread — and why one penthouse skews the average.</div>
-        </div>
-        <div class="lc-chev">&rsaquo;</div>
-      </a>
-      <a class="lesson-card" href="#distributions">
-        <div class="lc-num">02</div>
-        <div class="lc-body">
-          <div class="lc-title">Probability Distributions</div>
-          <div class="lc-teaser">Normal, binomial, Poisson — probability as area under a shape.</div>
-        </div>
-        <div class="lc-chev">&rsaquo;</div>
-      </a>
-      <a class="lesson-card" href="#clt">
-        <div class="lc-num">03</div>
-        <div class="lc-body">
-          <div class="lc-title">The Central Limit Theorem</div>
-          <div class="lc-teaser">Why portfolio averages behave even when single deals don't.</div>
-        </div>
-        <div class="lc-chev">&rsaquo;</div>
-      </a>
-      <a class="lesson-card" href="#intervals">
-        <div class="lc-num">04</div>
-        <div class="lc-body">
-          <div class="lc-title">Confidence Intervals</div>
-          <div class="lc-teaser">What "95% confident" actually promises — and how often it misses.</div>
-        </div>
-        <div class="lc-chev">&rsaquo;</div>
-      </a>
-      <a class="lesson-card" href="#testing">
-        <div class="lc-num">05</div>
-        <div class="lc-body">
-          <div class="lc-title">Hypothesis Testing</div>
-          <div class="lc-teaser">An A/B rent test: real lift or noise? p-values, &alpha;, and power.</div>
-        </div>
-        <div class="lc-chev">&rsaquo;</div>
-      </a>
-      <a class="lesson-card" href="#regression">
-        <div class="lc-num">06</div>
-        <div class="lc-body">
-          <div class="lc-title">Correlation &amp; Regression</div>
-          <div class="lc-teaser">Fitting the line that misses least — and the outlier that moves it.</div>
-        </div>
-        <div class="lc-chev">&rsaquo;</div>
-      </a>
-    </nav>
+    <nav class="cards" id="cards"></nav>
     <div class="home-note">
       <b>Take it with you.</b> On iPhone: open this page in Safari, tap Share, then <b>Add to Home Screen</b>. It installs as its own app and works fully offline.
     </div>
@@ -327,6 +345,18 @@
     </div>
     <h2>Describing Data</h2>
     <p class="intro">Every dataset tells two stories: where it centers and how it spreads. Below are monthly rents at a 20-unit building. The mean and the median both claim to be &ldquo;typical&rdquo; &mdash; they disagree the moment the data gets lopsided.</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-describe"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>Center: two candidates</h4>
+      <p>The <span class="kt">mean</span> is the balance point — add every rent, divide by the count. Every dollar of every unit pulls on it. The <span class="kt">median</span> is the middle unit once you sort — half the building rents for more, half for less. On tidy, symmetric data they agree. On lopsided data they split, and the split itself is information: when the mean sits well above the median, a few large values are dragging it up.</p>
+      <h4>Spread: how far is typical?</h4>
+      <p>Two buildings can share a $1,700 average while one rents everything at $1,650–$1,750 and the other spans $900–$2,600. <span class="kt">Standard deviation</span> (SD) is roughly the typical distance of a unit from the mean; the <span class="kt">IQR</span> is the span of the middle half. Spread is what risk looks like in data — never report a center without it.</p>
+      <h4>Shape: always look first</h4>
+      <p>Before trusting any summary number, look at the histogram. Is it one hump or two (<span class="kt">bimodal</span> — often two genuinely different markets mixed together)? Does it trail off to the right (<span class="kt">right-skewed</span> — typical for rents, incomes, deal sizes)? Summaries compress; the shape tells you what they compressed away.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
     <div class="try"><b>Try this</b>Tap <em>Add a penthouse</em> to drop one luxury rent into the building. The mean lurches; the median barely moves. Then drag the outlier back down.</div>
     <div class="mod-grid">
       <div class="card viz">
@@ -361,11 +391,27 @@
       <p><code>s = &radic;( &Sigma;(x&#7522; &minus; x&#772;)&sup2; / (n&minus;1) )</code> &mdash; the sample standard deviation: a typical distance from the mean. The shaded band on the chart is x&#772; &plusmn; 1s.</p>
       <p><code>IQR = Q3 &minus; Q1</code> &mdash; the span of the middle half of the data. Like the median, it is robust to outliers.</p>
     </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>A 10-unit building rents at $1,500, $1,520, $1,550, $1,580, $1,600, $1,620, $1,650, $1,680, $1,700, and one penthouse at $4,200. The mean is <b>$1,860</b>; the median is <b>$1,610</b>. If we underwrote "average in-place rent" at $1,860, we'd be counting on one unusual unit to carry the story. The median — backed by nine of ten units — is the honest number here, and reporting <em>both</em> flags the outlier to the reader.</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>Reporting a mean on skewed data.</b> "Average rent" in a mixed building is often nobody's rent.</li>
+        <li><b>Averaging two markets.</b> A bimodal histogram means two populations — summarize them separately.</li>
+        <li><b>Ignoring spread.</b> Two identical averages can hide wildly different risk. Ask for the SD or the range.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-describe"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-describe"></div>
   </div>
 </section>
 
-<!-- ---------- Lesson 2: Probability Distributions ---------- -->
-<section id="m2" class="view module" data-hash="distributions">
+<!-- ---------- Lesson 2: Sampling & Bias ---------- -->
+<section id="m7" class="view module" data-hash="sampling">
   <div class="wrap">
     <div class="modbar">
       <button class="navbtn back">&lsaquo; Lessons</button>
@@ -374,8 +420,95 @@
       <button class="navbtn prev">&lsaquo;</button>
       <button class="navbtn next">&rsaquo;</button>
     </div>
+    <h2>Sampling &amp; Bias</h2>
+    <p class="intro">We almost never see the whole population — we see a sample and hope it speaks for the rest. <em>How</em> the sample was chosen matters more than how big it is. A small random sample is honest; a large convenient one can be confidently wrong.</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-sampling"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>Population, sample, estimate</h4>
+      <p>The <span class="kt">population</span> is everything you care about (all 80 units in the building); a <span class="kt">parameter</span> is its true number (true average rent). A <span class="kt">sample</span> is the part you actually observe, and a <span class="kt">statistic</span> is the number you compute from it. Statistics estimate parameters — the whole game is how well.</p>
+      <h4>Two ways to be wrong</h4>
+      <p><span class="kt">Random error</span> is honest noise: each random sample lands a bit high or low, but the errors center on the truth and shrink as n grows. <span class="kt">Bias</span> is systematic: your method aims at the wrong target, so more data just makes you more precisely wrong. More n cures noise; it never cures bias.</p>
+      <h4>Where bias sneaks in</h4>
+      <p><span class="kt">Selection bias</span>: you sampled the units that were easy to reach. <span class="kt">Survivorship bias</span>: you analyzed only the deals that closed, tenants who stayed, funds that still exist. <span class="kt">Non-response bias</span>: the tenants who answer surveys differ from those who don't. The antidote is randomness — give every unit an equal chance of being picked.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
+    <div class="try"><b>Try this</b>Survey the building 25&times; each way. Random sampling scatters <em>around</em> the true rent; lobby-floor sampling clusters tightly — around the <em>wrong</em> number. Then keep sampling and watch bias refuse to average away.</div>
+    <div class="mod-grid">
+      <div class="card viz">
+        <canvas id="cv7"></canvas>
+        <div class="viz-hint">Top: the building (darker units rent higher; top floors renovated) &middot; below: each survey's estimate</div>
+      </div>
+      <div class="side">
+        <div class="card controls">
+          <div class="ctl-label"><span>Units per survey <span class="gk">n</span></span><output id="m7-n-val"></output></div>
+          <input type="range" id="m7-n" min="5" max="40" step="1" value="10">
+          <div class="btnrow">
+            <button class="btn" id="m7-rand">Random survey</button>
+            <button class="btn" id="m7-conv">Lobby-floor survey</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn ghost" id="m7-rand25">Random &times;25</button>
+            <button class="btn ghost" id="m7-conv25">Lobby &times;25</button>
+            <button class="btn ghost" id="m7-reset">Reset</button>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="tv" id="m7-true">&ndash;</div><div class="tl">True avg rent</div></div>
+          <div class="tile"><div class="tv" id="m7-last">&ndash;</div><div class="tl">Last estimate</div></div>
+          <div class="tile"><div class="tv" id="m7-randavg">&ndash;</div><div class="tl">Avg of random surveys</div></div>
+          <div class="tile"><div class="tv" id="m7-convavg">&ndash;</div><div class="tl">Avg of lobby surveys</div></div>
+        </div>
+      </div>
+    </div>
+    <details class="math"><summary>The math</summary><div class="mbody">
+      <p>For a random sample, <code>E[x&#772;] = &mu;</code> — the estimator is <em>unbiased</em> — and its spread shrinks like &sigma;/&radic;n (Lesson 04 makes this precise).</p>
+      <p>For a biased sample, <code>E[x&#772;] = &mu; + bias</code>. The gap between where your estimates cluster and the truth does not shrink with n. Total error &asymp; bias&sup2; + variance: n attacks only the second term.</p>
+    </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>We want average market rent in a submarket and call the 40 listings on a brokerage site. Listings over-represent vacant, recently renovated units — occupied stabilized units never hit the site. The survey comes back at $2,050 when true average in-place rent is $1,780. Calling 400 listings instead of 40 shrinks the error bars around <b>$2,050</b>, not around the truth. The fix isn't more calls — it's a sample frame that includes occupied units.</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>"The sample is huge, so it's right."</b> Size fixes noise, never bias.</li>
+        <li><b>Studying only survivors.</b> Closed deals, remaining tenants, surviving funds all overstate performance.</li>
+        <li><b>Convenience frames.</b> Whatever was easiest to observe is rarely representative.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-sampling"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-sampling"></div>
+  </div>
+</section>
+
+<!-- ---------- Lesson 3: Probability Distributions ---------- -->
+<section id="m2" class="view module" data-hash="distributions">
+  <div class="wrap">
+    <div class="modbar">
+      <button class="navbtn back">&lsaquo; Lessons</button>
+      <span class="lesson-badge">Lesson 03</span>
+      <div class="spacer"></div>
+      <button class="navbtn prev">&lsaquo;</button>
+      <button class="navbtn next">&rsaquo;</button>
+    </div>
     <h2>Probability Distributions</h2>
     <p class="intro">A distribution is a machine that turns parameters into a shape &mdash; and probability is area under that shape. We use them to model anything uncertain: where a comp's rent lands (normal), how many of our expiring leases renew (binomial), how many maintenance calls come in this week (Poisson).</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-distributions"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>Probability as area</h4>
+      <p>For continuous quantities like rent, the chance of any <em>exact</em> value is zero — probability only lives in <span class="kt">ranges</span>, as area under the curve. "What's the chance rent lands between $1,400 and $1,800?" is a real question; "what's the chance it's exactly $1,650?" is not.</p>
+      <h4>Three workhorses</h4>
+      <p>The <span class="kt">normal</span> models measurements that wobble symmetrically around a center (appraisal error, comp rents): two dials, &mu; for location and &sigma; for spread. The <span class="kt">binomial</span> counts successes in n independent yes/no trials (renewals among expiring leases). The <span class="kt">Poisson</span> counts rare events in a window (maintenance calls per week) with one dial, &lambda;, which is both its mean and its variance.</p>
+      <h4>Model, not truth</h4>
+      <p>A distribution is an assumption you can check. Real rents are often right-skewed, real events cluster. The question is never "is the model true?" — it's "is it close enough for this decision, and which way does it break?"</p>
+    </div>
+    <span class="sec-badge">Lab</span>
     <div class="try"><b>Try this</b>Drag the two triangular handles to ask, &ldquo;what are the odds the outcome lands between here and here?&rdquo; Then widen &sigma; and watch the same range capture less probability.</div>
     <div class="mod-grid">
       <div class="card viz">
@@ -422,8 +555,24 @@
       <p>Normal: <code>f(x) = e^(&minus;(x&minus;&mu;)&sup2;/2&sigma;&sup2;) / (&sigma;&radic;2&pi;)</code>. Probabilities are integrals (areas) &mdash; there is no chance of any exact value, only of ranges.</p>
       <p>Binomial: <code>P(K=k) = C(n,k) p&#7495;(1&minus;p)&#8319;&#8315;&#7495;</code> &mdash; the count of successes in n independent yes/no trials. Mean np, SD &radic;(np(1&minus;p)).</p>
       <p>Poisson: <code>P(K=k) = &lambda;&#7495;e^(&minus;&lambda;)/k!</code> &mdash; the count of rare events in a fixed window. Mean &lambda;, SD &radic;&lambda;.</p>
-      <p>Watch the binomial turn bell-shaped as n grows &mdash; that is Lesson 03 arriving early.</p>
+      <p>Watch the binomial turn bell-shaped as n grows &mdash; that is Lesson 04 arriving early.</p>
     </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>40 leases expire this year and each renews with probability 70%. Expected renewals: 40 &times; 0.7 = <b>28</b>, with SD &radic;(40 &times; 0.7 &times; 0.3) &asymp; <b>2.9</b>. So a year with 22 renewals is about two SDs below expectation — worth investigating — while 26 is ordinary noise. Budgeting turnover for exactly 12 move-outs every year ignores that spread; budgeting a range of roughly 9–15 respects it.</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>Asking for point probabilities.</b> For continuous data, only ranges have probability.</li>
+        <li><b>Assuming normal everywhere.</b> Rents, incomes, and losses are usually skewed; the normal understates their tails.</li>
+        <li><b>Forgetting independence.</b> Binomial math assumes trials don't influence each other — one loud eviction can sink many renewals at once.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-distributions"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-distributions"></div>
   </div>
 </section>
 
@@ -432,13 +581,25 @@
   <div class="wrap">
     <div class="modbar">
       <button class="navbtn back">&lsaquo; Lessons</button>
-      <span class="lesson-badge">Lesson 03</span>
+      <span class="lesson-badge">Lesson 04</span>
       <div class="spacer"></div>
       <button class="navbtn prev">&lsaquo;</button>
       <button class="navbtn next">&rsaquo;</button>
     </div>
     <h2>The Central Limit Theorem</h2>
     <p class="intro">One deal's return is wild. The average across many deals is not. The Central Limit Theorem says averages of almost anything pile up into a bell curve &mdash; even when the individual outcomes are skewed, lumpy, or two-humped &mdash; and the bell tightens like 1/&radic;n.</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-clt"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>Averages are tamer than the things they average</h4>
+      <p>One deal's return can be anything the market allows. But when you average n independent deals, the highs and lows offset, and the average concentrates near the population mean &mu;. Its typical wobble — the <span class="kt">standard error</span> — is &sigma;/&radic;n: noise divided by the square root of how many things you averaged.</p>
+      <h4>The bell emerges, regardless of shape</h4>
+      <p>The remarkable part is the <em>shape</em>: even if individual outcomes are skewed, lumpy, or two-humped, the distribution of averages becomes approximately normal as n grows. That's why so much of statistics gets away with normal-based math — it's usually applied to averages, not raw data.</p>
+      <h4>Why &radic;n changes decisions</h4>
+      <p>Square-root scaling means precision is expensive: to halve your noise you need <em>four times</em> the data. It's also why diversification works and why it fades — going from 1 property to 10 cuts average-return volatility by &asymp;68%, but going from 10 to 20 only trims it another &asymp;29%.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
     <div class="try"><b>Try this</b>Pick the ugliest population you can find, set n&nbsp;=&nbsp;2, and draw 1,000 portfolios. Then push n to 50 and draw again &mdash; the bottom histogram tightens into a bell with SD &asymp; &sigma;/&radic;n.</div>
     <div class="mod-grid">
       <div class="card viz">
@@ -476,6 +637,22 @@
       <p>That &radic;n is why quadrupling the portfolio only halves the noise &mdash; and why diversification works but has diminishing returns.</p>
       <p>Once 30+ portfolios are drawn, the chart overlays the predicted normal curve on the histogram of averages.</p>
     </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>Individual value-add deals in a market return 12% on average with a 20% SD — single outcomes routinely span &minus;8% to +32%. A fund holding 25 independent deals has the same 12% expected return, but the fund-level average return has SE = 20%/&radic;25 = <b>4%</b>. A fund year below 4% is now a two-sigma event rather than an ordinary one. Same deals, same market — the averaging did the de-risking.</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>Applying the CLT to a single observation.</b> It tames averages, not individual deals.</li>
+        <li><b>Correlated "diversification."</b> &sigma;/&radic;n assumes independence — 25 buildings on one submarket cycle behave like far fewer.</li>
+        <li><b>Expecting linear payoff from more data.</b> Doubling n buys only a &radic;2 improvement.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-clt"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-clt"></div>
   </div>
 </section>
 
@@ -484,13 +661,25 @@
   <div class="wrap">
     <div class="modbar">
       <button class="navbtn back">&lsaquo; Lessons</button>
-      <span class="lesson-badge">Lesson 04</span>
+      <span class="lesson-badge">Lesson 05</span>
       <div class="spacer"></div>
       <button class="navbtn prev">&lsaquo;</button>
       <button class="navbtn next">&rsaquo;</button>
     </div>
     <h2>Confidence Intervals</h2>
     <p class="intro">Suppose true market rent for a unit type is $1,650 &mdash; but nobody tells us that. We survey n comps and build an interval from the sample. &ldquo;95% confident&rdquo; does not mean the truth is 95% likely to be in <em>this</em> interval; it means the <em>procedure</em> catches the truth in about 95% of surveys. Watch the misses happen right on schedule.</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-intervals"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>An estimate needs error bars</h4>
+      <p>A survey of 25 comps gives you x&#772; = $1,663 — but a different 25 comps would have given a different number. A <span class="kt">confidence interval</span> wraps the estimate in its own uncertainty: x&#772; &plusmn; t*&middot;s/&radic;n. Wide interval, weak evidence; narrow interval, strong evidence.</p>
+      <h4>What "95%" is a property of</h4>
+      <p>The 95% belongs to the <em>procedure</em>, not to any single interval. Run the survey many times and about 95% of the intervals you build will contain the truth — and about 5% will miss entirely, through no error of yours. Any one interval either contains &mu; or it doesn't; you just don't know which kind you're holding.</p>
+      <h4>The three dials</h4>
+      <p>Confidence level sets how often you tolerate missing (99% &rarr; wider). Sample size sets precision (more comps &rarr; narrower, by &radic;n). Data noise s is the market's own variability — the one dial you don't control. Precision and reliability trade off; only n improves both sides of the bargain.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
     <div class="try"><b>Try this</b>Auto-run at 95% and count the red misses &mdash; about 1 in 20. Now drop the sample size: the intervals get wider, but the coverage rate holds. Confidence buys reliability, not precision.</div>
     <div class="mod-grid">
       <div class="card viz">
@@ -523,6 +712,22 @@
       <p>The interval's width scales with 1/&radic;n (more comps &rarr; tighter) and with t* (more confidence &rarr; wider). Coverage &mdash; how often the interval contains &mu; &mdash; depends only on the level chosen.</p>
       <p>Here the simulation draws comps from Normal(&mu; = $1,650, &sigma; = $250).</p>
     </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>25 comps: x&#772; = $1,663, s = $240. With t* &asymp; 2.06 for 95% and 24 degrees of freedom, the interval is $1,663 &plusmn; 2.06 &times; 240/&radic;25 = $1,663 &plusmn; $99 &rarr; <b>[$1,564, $1,762]</b>. If underwriting needs to distinguish $1,600 from $1,700 market rent, this survey cannot — both sit inside the interval. To tighten it to &plusmn;$50 you'd need roughly 4&times; the comps (&asymp;100).</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>"There's a 95% chance &mu; is in this interval."</b> The randomness was in the sampling, not in &mu;. Rerun-the-procedure language is the honest version.</li>
+        <li><b>Quoting the estimate without the interval.</b> $1,663 alone hides that $1,570 was equally consistent with the data.</li>
+        <li><b>Confusing confidence with correctness.</b> A biased sample (Lesson 02) yields a beautifully narrow interval around the wrong number.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-intervals"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-intervals"></div>
   </div>
 </section>
 
@@ -531,13 +736,25 @@
   <div class="wrap">
     <div class="modbar">
       <button class="navbtn back">&lsaquo; Lessons</button>
-      <span class="lesson-badge">Lesson 05</span>
+      <span class="lesson-badge">Lesson 06</span>
       <div class="spacer"></div>
       <button class="navbtn prev">&lsaquo;</button>
       <button class="navbtn next">&rsaquo;</button>
     </div>
     <h2>Hypothesis Testing</h2>
     <p class="intro">We renovate one set of units (B) and leave a matched set alone (A). B's rents come in higher &mdash; but noise alone can do that. A hypothesis test asks: <em>if renovation did nothing, how often would a gap this large appear by chance?</em> That probability is the p-value.</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-testing"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>The skeptic's question</h4>
+      <p>A test starts from the <span class="kt">null hypothesis</span>: renovation did nothing, the observed gap is luck. The <span class="kt">p-value</span> answers one narrow question — <em>if the null were true, how often would a gap at least this large appear?</em> Small p means the "just luck" story strains belief. It does <em>not</em> measure how big or how valuable the effect is.</p>
+      <h4>Two ways to be wrong, priced in advance</h4>
+      <p>A <span class="kt">Type I error</span> is a false alarm — declaring a lift that isn't there; you buy it at rate &alpha; the moment you choose 0.05. A <span class="kt">Type II error</span> is a miss — a real lift your test couldn't see. <span class="kt">Power</span> is the probability of catching a real effect; it rises with effect size and &radic;n, and falls with noise.</p>
+      <h4>Significant &ne; important</h4>
+      <p>With enormous n, a $4/month lift becomes "statistically significant" — detectable, but irrelevant next to renovation cost. With tiny n, a real $150 lift is routinely missed. Always read the effect size and its interval alongside the p-value.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
     <div class="try"><b>Try this</b>Set the true lift to $0 and run 1,000 experiments &mdash; about &alpha; of them still come back &ldquo;significant.&rdquo; That's the false-positive rate you signed up for. Then set a real $75 lift with only 10 units per group and watch how often the test misses it. Power is bought with sample size.</div>
     <div class="mod-grid">
       <div class="card viz">
@@ -573,6 +790,22 @@
       <p>Reject when p &lt; &alpha;. Type I error: rejecting when the true lift is $0 &mdash; happens at rate &alpha; by construction. Type II error: failing to reject when the lift is real; its complement is <em>power</em>, which grows with lift, shrinks with noise, and grows with &radic;n.</p>
       <p>With a true effect, p-values pile up near 0; with no effect, they spread uniformly &mdash; watch the bottom histogram change shape.</p>
     </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>30 renovated units average $1,587; 30 as-is units average $1,506; both SDs &asymp; $150. The standard error of the difference is 150&radic;(2/30) &asymp; $39, so t = 81/39 &asymp; 2.1 and p &asymp; 0.04. At &alpha; = 0.05 we reject "no effect." But the 95% interval on the lift is roughly <b>$81 &plusmn; $78</b> — anywhere from $3 to $159/month. Significant, yes; precisely estimated, no. Whether renovation pencils at $3 vs $159 is the real underwriting question, and it needs more data.</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>Reading p as "probability the effect is real."</b> It's computed <em>assuming</em> no effect.</li>
+        <li><b>p = 0.20 &rarr; "renovation doesn't work."</b> Absence of evidence isn't evidence of absence — check power first.</li>
+        <li><b>Peeking and re-testing.</b> Testing after every 5 leases until p &lt; 0.05 inflates false alarms far beyond &alpha;.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-testing"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-testing"></div>
   </div>
 </section>
 
@@ -581,13 +814,25 @@
   <div class="wrap">
     <div class="modbar">
       <button class="navbtn back">&lsaquo; Lessons</button>
-      <span class="lesson-badge">Lesson 06</span>
+      <span class="lesson-badge">Lesson 07</span>
       <div class="spacer"></div>
       <button class="navbtn prev">&lsaquo;</button>
       <button class="navbtn next">&rsaquo;</button>
     </div>
     <h2>Correlation &amp; Regression</h2>
     <p class="intro">Correlation measures how tightly two variables move together; regression draws the line that misses least. Here every point is a property: walkability score against rent per square foot. The least-squares line minimizes the sum of squared vertical misses (residuals).</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-regression"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>r: one number for "move together"</h4>
+      <p><span class="kt">Correlation</span> r runs from &minus;1 to +1 and measures only <em>straight-line</em> association. Its square, <span class="kt">r&sup2;</span>, is the share of variance in y the line accounts for — r = 0.7 sounds strong but explains just 49%.</p>
+      <h4>The line that misses least</h4>
+      <p><span class="kt">Least squares</span> picks the unique line minimizing the sum of squared vertical misses. Slope = cov(x,y)/var(x) — read it in real units: "each extra walk-score point is worth about 2&cent;/sqft in rent." The <span class="kt">residuals</span> are what the line couldn't explain, and patterns in them (curves, fans) are the model telling you it's the wrong shape.</p>
+      <h4>Leverage, and the causation trap</h4>
+      <p>Points far from the middle of x pull on the slope with outsized force — one odd comp can rewrite the story, which is why you always look at the scatter. And correlation is symmetric while causation is not: walkable areas rent higher <em>and</em> attract renovation money. A fitted line describes association; only design (Lesson 06's experiment) earns a causal claim.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
     <div class="try"><b>Try this</b>Load <em>Leverage point</em> and drag the far-right property up and down &mdash; one point swings the whole line and r&sup2;. Then load <em>Curved</em>: a near-perfect pattern with r &asymp; 0, because r only measures <em>straight-line</em> association.</div>
     <div class="mod-grid">
       <div class="card viz">
@@ -624,6 +869,108 @@
       <p>Least squares: <code>slope = cov(x,y)/var(x)</code>, <code>intercept = y&#772; &minus; slope&middot;x&#772;</code> &mdash; the unique line minimizing &Sigma;(residual)&sup2;. In guess mode, compare your line's total squared miss against it.</p>
       <p>Leverage: points far from x&#772; get outsized influence on the slope &mdash; one bad comp can rewrite the story. Always look at the scatter, not just the statistics.</p>
     </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>Across 16 properties, rent/sqft vs walk score fits rent = $1.21 + $0.019 &times; walk, with r&sup2; = 0.85. A site at walk score 78 predicts $1.21 + 1.48 = <b>$2.69/sqft</b>. Then check the residuals: if our subject's comps sit $0.15 above the line in one corridor, the line is missing something those comps share (transit? retail?) — the miss is a lead, not an error to ignore.</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>Trusting r without the picture.</b> Curved data can score r &asymp; 0; one leverage point can fake r &asymp; 0.9.</li>
+        <li><b>Extrapolating.</b> A line fit on walk scores 30&ndash;80 says nothing reliable about 95.</li>
+        <li><b>Correlation &rarr; causation.</b> Association plus a story is still just association.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-regression"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-regression"></div>
+  </div>
+</section>
+
+<!-- ---------- Lesson 8: Bayesian Thinking ---------- -->
+<section id="m8" class="view module" data-hash="bayes">
+  <div class="wrap">
+    <div class="modbar">
+      <button class="navbtn back">&lsaquo; Lessons</button>
+      <span class="lesson-badge">Lesson 08</span>
+      <div class="spacer"></div>
+      <button class="navbtn prev">&lsaquo;</button>
+      <button class="navbtn next">&rsaquo;</button>
+    </div>
+    <h2>Bayesian Thinking</h2>
+    <p class="intro">A screen flags a deal as a winner. How much should you believe it? The answer depends not just on how good the screen is, but on how rare winners are to begin with. Bayes' rule is the arithmetic of updating beliefs — and its biggest lesson is that base rates dominate.</p>
+    <span class="sec-badge">Explainer</span>
+    <div class="card explainer" id="x-bayes"></div>
+    <span class="sec-badge">Concept</span>
+    <div class="learn">
+      <h4>Prior, evidence, posterior</h4>
+      <p>Your <span class="kt">prior</span> is what you believed before the evidence — here, the <span class="kt">base rate</span> of winners in the market. The evidence (a positive screen) has two accuracy dials: <span class="kt">sensitivity</span>, how often it flags true winners, and <span class="kt">specificity</span>, how often it correctly passes on losers. The <span class="kt">posterior</span> — belief after evidence — blends all three.</p>
+      <h4>Why positives mislead when winners are rare</h4>
+      <p>If only 5% of 200 deals are winners, even a 90%-sensitive screen finds just ~9 of them — while a mere 20% false-positive rate wrongly flags ~38 of the 190 losers. Most flagged deals are false alarms, purely because losers vastly outnumber winners. This is the <span class="kt">base-rate fallacy</span>: judging the alert while forgetting the population.</p>
+      <h4>Thinking in counts</h4>
+      <p>The reliable way to run Bayes in your head is with a crowd of 100 or 1,000 cases: split by the base rate, apply each accuracy dial, then ask "of everyone who got flagged, what share is real?" The lab below draws exactly that picture.</p>
+    </div>
+    <span class="sec-badge">Lab</span>
+    <div class="try"><b>Try this</b>Set the base rate to 5% and watch most flags come from the loser pool. Then raise specificity from 80% to 95% — the posterior jumps far more than raising sensitivity ever could. When winners are rare, avoiding false alarms is worth more than catching every winner.</div>
+    <div class="mod-grid">
+      <div class="card viz">
+        <canvas id="cv8"></canvas>
+        <div class="viz-hint">200 deals &middot; navy = true winners &middot; outlined = flagged by the screen</div>
+      </div>
+      <div class="side">
+        <div class="card controls">
+          <div class="ctl-label"><span>Base rate of winners</span><output id="m8-base-val"></output></div>
+          <input type="range" id="m8-base" min="0.01" max="0.5" step="0.01" value="0.05">
+          <div class="ctl-label"><span>Sensitivity (flags real winners)</span><output id="m8-sens-val"></output></div>
+          <input type="range" id="m8-sens" min="0.5" max="0.99" step="0.01" value="0.9">
+          <div class="ctl-label"><span>Specificity (passes on losers)</span><output id="m8-spec-val"></output></div>
+          <input type="range" id="m8-spec" min="0.5" max="0.99" step="0.01" value="0.8">
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="tv" id="m8-post">&ndash;</div><div class="tl">P(winner | flagged)</div></div>
+          <div class="tile"><div class="tv" id="m8-flagged">&ndash;</div><div class="tl">Deals flagged (of 200)</div></div>
+          <div class="tile"><div class="tv" id="m8-tp">&ndash;</div><div class="tl">True winners flagged</div></div>
+          <div class="tile"><div class="tv" id="m8-fp">&ndash;</div><div class="tl">False alarms</div></div>
+        </div>
+      </div>
+    </div>
+    <details class="math"><summary>The math</summary><div class="mbody">
+      <p><code>P(W|+) = P(+|W)&middot;P(W) / [ P(+|W)&middot;P(W) + P(+|L)&middot;P(L) ]</code> — Bayes' rule. With base rate b, sensitivity se, specificity sp: posterior = se&middot;b / (se&middot;b + (1&minus;sp)(1&minus;b)).</p>
+      <p>The denominator is <em>everyone who got flagged</em>; the base rate b multiplies the true-positive term, which is why rarity crushes the posterior no matter how sharp the screen.</p>
+    </div></details>
+    <span class="sec-badge">Worked example</span>
+    <div class="learn">
+      <p>Underwriting screens 200 deals; historically 5% (10 deals) truly beat pro forma. The screen catches 90% of winners (9) and clears 80% of losers — so it false-flags 20% of 190, i.e. 38. Of the 47 flagged deals, only 9 are real: <b>P(winner | flagged) &asymp; 19%</b>. The screen quadrupled your odds (5% &rarr; 19%) — genuinely useful — yet four of five flagged deals still disappoint. A flag means "look closer," never "buy."</p>
+    </div>
+    <span class="sec-badge">Common pitfalls</span>
+    <div class="learn">
+      <ul>
+        <li><b>Confusing P(+|winner) with P(winner|+).</b> "The screen is 90% accurate" is the first; you care about the second.</li>
+        <li><b>Ignoring the base rate.</b> The rarer the thing you hunt, the more your positives are false.</li>
+        <li><b>Frozen priors.</b> Bayes cuts both ways — strong evidence should move you; a prior no evidence can move isn't a prior, it's a dogma.</li>
+      </ul>
+    </div>
+    <span class="sec-badge">Quiz</span>
+    <div class="card quizbox" id="q-bayes"></div>
+    <span class="sec-badge">Go deeper (online)</span>
+    <div class="watch" id="w-bayes"></div>
+  </div>
+</section>
+
+<!-- ---------- Final Exam ---------- -->
+<section id="m9" class="view module" data-hash="exam">
+  <div class="wrap">
+    <div class="modbar">
+      <button class="navbtn back">&lsaquo; Lessons</button>
+      <span class="lesson-badge">Final Exam</span>
+      <div class="spacer"></div>
+      <button class="navbtn prev">&lsaquo;</button>
+      <button class="navbtn next">&rsaquo;</button>
+    </div>
+    <h2>Final Exam</h2>
+    <p class="intro">Sixteen questions spanning all eight lessons — concepts, interpretation, and a little arithmetic. Score 80% or better to complete the course. Retake it as many times as you like; your best score is saved on this device.</p>
+    <div class="card quizbox" id="q-exam"></div>
   </div>
 </section>
 
@@ -2010,12 +2357,660 @@ const M6 = (() => {
   return { redraw, onShow: redraw };
 })();
 
-/* ---------- Wire up ---------- */
-(function init(){
-  const apis = { m1: M1, m2: M2, m3: M3, m4: M4, m5: M5, m6: M6 };
-  document.querySelectorAll('section.module').forEach(el => {
-    MODULES.push({ hash: el.dataset.hash, el, api: apis[el.id] });
+/* ---------- Progress store (localStorage) ---------- */
+const Store = (() => {
+  const KEY = 'ehp-stats-progress-v1';
+  let d;
+  try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ d = {}; }
+  d.quiz = d.quiz || {};   // hash -> { score, total } best
+  d.expl = d.expl || {};   // hash -> true once explainer finished
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+  return {
+    quizBest(h){ return d.quiz[h] || null; },
+    setQuiz(h, score, total){
+      const b = d.quiz[h];
+      if (!b || score > b.score) d.quiz[h] = { score, total };
+      save(); renderProgress();
+    },
+    explDone(h){ return !!d.expl[h]; },
+    setExpl(h){ if (!d.expl[h]){ d.expl[h] = true; save(); renderProgress(); } }
+  };
+})();
+
+/* ---------- Quiz engine ---------- */
+function buildQuiz(rootId, hash, questions, opts = {}){
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  root.innerHTML = '';
+  let answered = 0, score = 0;
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qq';
+    const p = document.createElement('p');
+    p.className = 'qtext';
+    p.textContent = (qi + 1) + '. ' + q.q;
+    div.appendChild(p);
+    const exp = document.createElement('div');
+    exp.className = 'qexp';
+    exp.textContent = q.exp;
+    q.o.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'qopt';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        if (div.dataset.done) return;
+        div.dataset.done = '1';
+        answered++;
+        div.querySelectorAll('.qopt').forEach((bb, bi) => {
+          bb.disabled = true;
+          if (bi === q.a) bb.classList.add('correct');
+        });
+        if (oi === q.a) score++; else b.classList.add('wrong');
+        exp.classList.add('show');
+        if (answered === questions.length) finish();
+      });
+      div.appendChild(b);
+    });
+    div.appendChild(exp);
+    root.appendChild(div);
   });
+  const scoreEl = document.createElement('div');
+  scoreEl.className = 'qscore';
+  const best = Store.quizBest(hash);
+  scoreEl.textContent = best ? `Best score so far: ${best.score}/${best.total}` : 'Answer every question to record a score.';
+  root.appendChild(scoreEl);
+  function finish(){
+    Store.setQuiz(hash, score, questions.length);
+    const pct = score / questions.length;
+    let msg = `Score: ${score}/${questions.length}.`;
+    if (opts.exam) msg += pct >= 0.8 ? ' Course complete — well done.' : ' 80% completes the course. Review the lessons and retake anytime.';
+    else msg += pct === 1 ? ' Perfect.' : pct >= 0.6 ? ' Solid — review the explanations you missed.' : ' Worth revisiting the concept section above.';
+    scoreEl.textContent = msg;
+    const rt = document.createElement('button');
+    rt.className = 'btn ghost qretake';
+    rt.textContent = 'Retake quiz';
+    rt.addEventListener('click', () => buildQuiz(rootId, hash, questions, opts));
+    root.appendChild(rt);
+  }
+}
+
+/* ---------- Watch-more links (online extras) ---------- */
+function buildWatch(rootId, items){
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  root.innerHTML = '<div class="wnote">Optional videos from teachers we like — these open YouTube and need an internet connection.</div>' +
+    items.map(it => `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(it.q)}" target="_blank" rel="noopener">▶ ${it.label}</a>`).join('');
+}
+
+/* ---------- Explainer player (animated walkthrough + optional narration) ---------- */
+const EXPL = {};
+function buildExplainer(rootId, hash, steps){
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  root.innerHTML = '<canvas></canvas><div class="explainer-cap"></div>' +
+    '<div class="explainer-bar"><button class="xbtn xplay" title="Play">&#9654;</button>' +
+    '<button class="xbtn ghost xprev" title="Back">&lsaquo;</button>' +
+    '<button class="xbtn ghost xnext" title="Next">&rsaquo;</button>' +
+    '<div class="xdots"></div><button class="xbtn ghost xvoice" title="Spoken narration">&#128266;</button></div>';
+  const cv = root.querySelector('canvas');
+  const cap = root.querySelector('.explainer-cap');
+  const dots = root.querySelector('.xdots');
+  steps.forEach(() => dots.appendChild(document.createElement('i')));
+  let idx = 0, playing = false, raf = 0, t0 = 0, voice = false;
+  const DUR = 7500;
+  function speak(text){
+    if (!voice || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.0;
+      speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  function show(i){
+    idx = clamp(i, 0, steps.length - 1);
+    cap.textContent = steps[idx].text;
+    dots.querySelectorAll('i').forEach((dd, di) => { dd.className = di < idx ? 'seen' : di === idx ? 'cur' : ''; });
+    t0 = performance.now();
+    speak(steps[idx].text);
+    if (raf) cancelAnimationFrame(raf);
+    const loop = () => {
+      const f = fitCanvas(cv, 1.9);
+      const t = Math.min(1, (performance.now() - t0) / DUR);
+      if (f) steps[idx].draw(f.ctx, f.w, f.h, t);
+      if (playing && t >= 1){
+        if (idx < steps.length - 1){ show(idx + 1); return; }
+        setPlaying(false);
+        Store.setExpl(hash);
+        return;
+      }
+      if (playing || t < 1) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    if (idx === steps.length - 1) Store.setExpl(hash);
+  }
+  function setPlaying(v){
+    playing = v;
+    root.querySelector('.xplay').innerHTML = v ? '&#10074;&#10074;' : '&#9654;';
+    if (v) show(idx);
+    else { try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e){} }
+  }
+  root.querySelector('.xplay').addEventListener('click', () => setPlaying(!playing));
+  root.querySelector('.xprev').addEventListener('click', () => show(idx - 1));
+  root.querySelector('.xnext').addEventListener('click', () => show(idx + 1));
+  root.querySelector('.xvoice').addEventListener('click', e => {
+    voice = !voice;
+    e.currentTarget.classList.toggle('on', voice);
+    if (voice) speak(steps[idx].text);
+    else { try { speechSynthesis.cancel(); } catch(e2){} }
+  });
+  EXPL[hash] = { show: () => show(idx), stop: () => { setPlaying(false); if (raf) cancelAnimationFrame(raf); } };
+}
+
+/* ---------- Explainer scene helpers ---------- */
+const SC = {
+  base(ctx, w, h){
+    const y = h - 22;
+    ctx.strokeStyle = C.rule;
+    ctx.beginPath(); ctx.moveTo(14, y + 0.5); ctx.lineTo(w - 14, y + 0.5); ctx.stroke();
+    return y;
+  },
+  bars(ctx, w, h, vals, t, color){
+    const y = SC.base(ctx, w, h);
+    const bw = (w - 40) / vals.length;
+    const top = 18;
+    ctx.fillStyle = color || C.navy;
+    vals.forEach((v, i) => {
+      const bh = v * (y - top) * Math.min(1, t * vals.length / (i + 0.5));
+      ctx.fillRect(20 + i * bw + 1, y - bh, bw - 2, bh);
+    });
+    return { y, x: i => 20 + (i + 0.5) * bw };
+  },
+  curve(ctx, w, h, muF, sF, t, shade, color){
+    const y = SC.base(ctx, w, h);
+    const xs = linScale(-4, 4, 20, w - 20);
+    const peak = normalPdf(0, 0, sF);
+    const ys = linScale(0, peak * 1.15, y, 16);
+    if (shade){
+      ctx.beginPath();
+      ctx.moveTo(xs(shade[0]), y);
+      for (let z = shade[0]; z <= shade[1]; z += 0.05) ctx.lineTo(xs(z), ys(normalPdf(z, muF, sF)));
+      ctx.lineTo(xs(shade[1]), y);
+      ctx.closePath();
+      ctx.fillStyle = C.navyA(0.2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    const zEnd = -4 + 8 * Math.min(1, t * 1.4);
+    for (let z = -4; z <= zEnd; z += 0.05){
+      const px = xs(z), py = ys(normalPdf(z, muF, sF));
+      z === -4 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = color || C.navy;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    return { xs, ys, y };
+  },
+  vmark(ctx, px, y, label, color){
+    vMarker(ctx, px, 16, y, color, color === C.carbon ? [5, 4] : null, label, 22);
+  },
+  dotRow(ctx, w, h, vals01, t, yFrac, color, r){
+    const n = Math.max(1, Math.ceil(vals01.length * t));
+    ctx.fillStyle = color;
+    for (let i = 0; i < n; i++){
+      ctx.beginPath();
+      ctx.arc(20 + vals01[i] * (w - 40), h * yFrac + ((i * 29) % 9 - 4), r || 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  big(ctx, w, h, txt, sub){
+    ctx.fillStyle = C.navy;
+    ctx.font = FONTB(34);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, w / 2, h * 0.42);
+    if (sub){
+      ctx.font = FONT(13);
+      ctx.fillStyle = C.muted;
+      ctx.fillText(sub, w / 2, h * 0.42 + 32);
+    }
+  },
+  grid(ctx, w, h, cols, rows, colorFn, outlineFn, t){
+    const gw = Math.min((w - 40) / cols, (h - 40) / rows);
+    const x0 = (w - gw * cols) / 2, y0 = (h - gw * rows) / 2;
+    const total = cols * rows, shown = Math.ceil(total * Math.min(1, t * 1.3));
+    for (let i = 0; i < shown; i++){
+      const cx = x0 + (i % cols) * gw, cy = y0 + Math.floor(i / cols) * gw;
+      ctx.fillStyle = colorFn(i);
+      ctx.fillRect(cx + 1, cy + 1, gw - 2, gw - 2);
+      if (outlineFn && outlineFn(i)){
+        ctx.strokeStyle = C.brick;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx + 2, cy + 2, gw - 4, gw - 4);
+      }
+    }
+  }
+};
+const SKEW_BARS = [0.15, 0.55, 1, 0.8, 0.55, 0.38, 0.26, 0.18, 0.13, 0.09, 0.07, 0.05, 0.04, 0.03];
+const RENT_BARS = [0.1, 0.35, 0.8, 1, 0.7, 0.35, 0.15, 0.05];
+
+/* ---------- Explainer scripts ---------- */
+const EXPLAINERS = {
+  describe: [
+    { text: 'Meet the data: monthly rents at a 20-unit building. Each bar counts the units renting near that price. Before any math, this shape is the most honest thing we know.',
+      draw(ctx, w, h, t){ SC.bars(ctx, w, h, RENT_BARS, t); } },
+    { text: 'Two candidates for "typical": the mean is the balance point every rent pulls on; the median is simply the middle unit once sorted. On tidy data they nearly agree.',
+      draw(ctx, w, h, t){ const b = SC.bars(ctx, w, h, RENT_BARS, 1); SC.vmark(ctx, b.x(3.4), b.y, 'mean', C.navy); if (t > 0.4) SC.vmark(ctx, b.x(3.0), b.y, 'median', C.carbon); } },
+    { text: 'Now one $6,000 penthouse joins the building. Watch the mean chase it while the median — anchored by the middle of the pack — barely moves. That gap is a warning label on "average."',
+      draw(ctx, w, h, t){ const vals = RENT_BARS.concat([0, 0, 0, 0, 0, Math.min(1, t * 2) * 0.25]); const b = SC.bars(ctx, w, h, vals, 1); SC.vmark(ctx, b.x(3.4 + 3.2 * t), b.y, 'mean', C.navy); SC.vmark(ctx, b.x(3.05), b.y, 'median', C.carbon); } },
+    { text: 'Center is half the story. Spread — the standard deviation — is the typical distance from the mean, and it is what risk looks like in data. Never report one without the other.',
+      draw(ctx, w, h, t){ SC.curve(ctx, w, h, 0, 1, t, t > 0.5 ? [-1, 1] : null); } }
+  ],
+  sampling: [
+    { text: 'The population is every unit in the building; its true average rent is the number we are after. We can never call all 80 doors — we sample.',
+      draw(ctx, w, h, t){ SC.grid(ctx, w, h, 16, 5, i => C.navyA(0.25 + 0.5 * ((i * 13) % 7) / 7), null, t); } },
+    { text: 'Random sampling gives every unit an equal chance. Each survey lands a little high or a little low — but the misses center on the truth.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.vmark(ctx, w / 2, y, 'truth', C.carbon); SC.dotRow(ctx, w, h, [0.48, 0.55, 0.44, 0.51, 0.58, 0.46, 0.53, 0.49, 0.42, 0.56], t, 0.55, C.navyA(0.8)); } },
+    { text: 'A convenience sample — just the easy-to-reach lobby floors — clusters tightly around the wrong number. Precision without accuracy.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.vmark(ctx, w * 0.62, y, 'truth', C.carbon); SC.dotRow(ctx, w, h, [0.3, 0.33, 0.28, 0.31, 0.34, 0.29, 0.32, 0.3, 0.27, 0.33], t, 0.55, 'rgba(163,66,60,0.85)'); } },
+    { text: 'More data shrinks noise but never bias — a bigger biased sample is just more confidently wrong. Fix the sampling frame first; only then does size help.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.vmark(ctx, w * 0.62, y, 'truth', C.carbon); SC.dotRow(ctx, w, h, Array.from({ length: 24 }, (_, i) => 0.27 + ((i * 17) % 8) / 100, 0), t, 0.4, 'rgba(163,66,60,0.7)'); SC.dotRow(ctx, w, h, Array.from({ length: 24 }, (_, i) => 0.55 + (((i * 23) % 15) - 7) / 90), t, 0.68, C.navyA(0.7)); } }
+  ],
+  distributions: [
+    { text: 'A distribution is a machine that turns parameters into a shape. For continuous quantities like rent, probability lives only in ranges — as area under the curve.',
+      draw(ctx, w, h, t){ SC.curve(ctx, w, h, 0, 1, t, t > 0.4 ? [-0.8, 0.8] : null); } },
+    { text: 'Two dials control the normal: mu slides the center; sigma stretches the spread. Widen sigma and the same range suddenly captures less probability.',
+      draw(ctx, w, h, t){ SC.curve(ctx, w, h, 0, 1 + 0.8 * t, 1, [-0.8, 0.8]); } },
+    { text: 'Counts have their own shapes. Binomial: how many of n leases renew. Poisson: how many maintenance calls arrive this week.',
+      draw(ctx, w, h, t){ const vals = []; for (let k = 4; k <= 17; k++) vals.push(binomPmf(20, 0.55, k) / binomPmf(20, 0.55, 11)); SC.bars(ctx, w, h, vals, t); } },
+    { text: 'And a preview of the deepest result in statistics: as n grows, the lumpy binomial smooths into a bell. Averages of many small chances become normal.',
+      draw(ctx, w, h, t){ const n = Math.round(6 + 34 * t), p = 0.5, m = n * p, sd = Math.sqrt(n * p * (1 - p)); const vals = []; for (let z = -3; z <= 3; z += 0.5){ const k = Math.round(m + z * sd); vals.push(binomPmf(n, p, k) / binomPmf(n, p, Math.round(m))); } SC.bars(ctx, w, h, vals, 1); } }
+  ],
+  clt: [
+    { text: 'Individual deal returns can be wild — skewed, lumpy, two-humped. Most home runs are rare; most outcomes are modest. This is our raw material.',
+      draw(ctx, w, h, t){ SC.bars(ctx, w, h, SKEW_BARS, t); } },
+    { text: 'Average a portfolio of n deals and the highs and lows offset. Each portfolio average lands close to the population mean.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.dotRow(ctx, w, h, [0.1, 0.7, 0.25, 0.9, 0.35, 0.15, 0.6, 0.45], t, 0.4, C.navyA(0.55)); if (t > 0.6) SC.vmark(ctx, w * 0.43, y, 'average', C.brick); } },
+    { text: 'Collect thousands of portfolio averages and they pile into a bell curve — no matter how ugly the population was. That is the Central Limit Theorem.',
+      draw(ctx, w, h, t){ SC.curve(ctx, w, h, 0, 1, t, t > 0.7 ? [-1, 1] : null); } },
+    { text: 'The bell has width sigma over root n. Four times the deals buys half the noise — why diversification works, and why its returns diminish.',
+      draw(ctx, w, h, t){ SC.curve(ctx, w, h, 0, 1.6, 1, null, C.slate); SC.curve(ctx, w, h, 0, 1.6 - 1.0 * t, 1, null, C.navy); } }
+  ],
+  intervals: [
+    { text: 'Survey 25 comps and you get one estimate of market rent. A different 25 comps gives a different one. Estimates wobble — that wobble is measurable.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.vmark(ctx, w * 0.55, y, 'truth', C.carbon); SC.dotRow(ctx, w, h, [0.5, 0.6, 0.52, 0.47], t, 0.5, C.navyA(0.85), 6); } },
+    { text: 'A confidence interval wraps the estimate in its own uncertainty: x-bar plus or minus t times s over root n. Wide bars, weak evidence. Narrow bars, strong.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.vmark(ctx, w * 0.55, y, 'truth', C.carbon); ctx.strokeStyle = C.navy; ctx.lineWidth = 3; const half = (w * 0.2) * t; ctx.beginPath(); ctx.moveTo(w * 0.5 - half, h * 0.5); ctx.lineTo(w * 0.5 + half, h * 0.5); ctx.stroke(); ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 4, 0, Math.PI * 2); ctx.fillStyle = C.navy; ctx.fill(); } },
+    { text: 'Run the procedure many times: about 95 percent of the intervals catch the truth, and about 5 percent miss entirely — on schedule, through nobody’s fault.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); SC.vmark(ctx, w * 0.55, y, '', C.carbon); const rows = Math.ceil(8 * t); for (let i = 0; i < rows; i++){ const cy = 24 + i * (h - 54) / 8; const miss = i === 5; const c = miss ? C.brick : C.navy; const cx = miss ? w * 0.34 : w * (0.47 + ((i * 13) % 9) / 60); const half = w * 0.13; ctx.strokeStyle = c; ctx.globalAlpha = miss ? 1 : 0.65; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - half, cy); ctx.lineTo(cx + half, cy); ctx.stroke(); ctx.globalAlpha = 1; } } },
+    { text: 'The dials: more confidence widens the bars; more comps narrows them by root n. Precision costs data — to halve the width, quadruple the sample.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); for (let i = 0; i < 4; i++){ const cy = 30 + i * (h - 64) / 4; const half = w * (0.24 - 0.05 * i) * Math.min(1, t * 4 / (i + 1)); ctx.strokeStyle = C.navy; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w / 2 - half, cy); ctx.lineTo(w / 2 + half, cy); ctx.stroke(); } ctx.font = FONTB(11); ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.fillText('n = 10 → 25 → 50 → 100', w / 2, y + 4); } }
+  ],
+  testing: [
+    { text: 'Group A stays as-is; group B gets renovated. B’s rents come in higher. The skeptic asks: could noise alone have produced this gap?',
+      draw(ctx, w, h, t){ SC.dotRow(ctx, w, h, [0.2, 0.25, 0.22, 0.28, 0.24, 0.3, 0.26, 0.21], t, 0.42, 'rgba(124,138,165,0.9)'); SC.dotRow(ctx, w, h, [0.6, 0.72, 0.65, 0.7, 0.63, 0.75, 0.68, 0.66], t, 0.62, C.navyA(0.9)); } },
+    { text: 'The p-value answers exactly that: if renovation did nothing, how often would a gap at least this large appear? Small p means the luck story strains belief.',
+      draw(ctx, w, h, t){ const c = SC.curve(ctx, w, h, 0, 1, 1, t > 0.3 ? [1.8, 4] : null); ctx.font = FONTB(13); ctx.fillStyle = C.navy; ctx.textAlign = 'center'; if (t > 0.5) ctx.fillText('p', c.xs(2.4), c.ys(0.05) - 10); } },
+    { text: 'Alpha is your false-alarm budget. With zero true effect, p-values spread evenly — and alpha of them still cross the line. Those are Type I errors, priced in advance.',
+      draw(ctx, w, h, t){ const vals = [1, 0.9, 1.05, 0.95, 1, 1.1, 0.9, 1, 0.95, 1.05]; const y = SC.base(ctx, w, h); const bw = (w - 40) / vals.length; vals.forEach((v, i) => { const bh = v * (h - 46) * 0.6 * Math.min(1, t * 3); ctx.fillStyle = i === 0 ? C.brick : C.navy; ctx.fillRect(20 + i * bw + 1, y - bh, bw - 2, bh); }); } },
+    { text: 'Power is the flip side: a real effect needs enough units to be seen. With a true lift, p-values pile up near zero — if n is big enough. Small samples miss real money.',
+      draw(ctx, w, h, t){ const vals = [1, 0.55, 0.35, 0.22, 0.16, 0.12, 0.1, 0.08, 0.07, 0.06]; const y = SC.base(ctx, w, h); const bw = (w - 40) / vals.length; vals.forEach((v, i) => { const bh = v * (h - 46) * 0.85 * Math.min(1, t * 3); ctx.fillStyle = i === 0 ? C.brick : C.navy; ctx.fillRect(20 + i * bw + 1, y - bh, bw - 2, bh); }); } }
+  ],
+  regression: [
+    { text: 'Each point is a property: walkability score across, rent per square foot up. The scatter is the evidence — always look at it before any number.',
+      draw(ctx, w, h, t){ SC.dotRow(ctx, w, h, [0.15, 0.3, 0.45, 0.6, 0.75, 0.2, 0.5, 0.85, 0.4, 0.65], 1, 0.5, 'rgba(0,0,0,0)'); const pts = [[0.15, 0.75], [0.3, 0.62], [0.45, 0.55], [0.6, 0.42], [0.75, 0.3], [0.2, 0.68], [0.5, 0.48], [0.85, 0.22], [0.4, 0.58], [0.65, 0.38]]; const n = Math.ceil(pts.length * t); ctx.fillStyle = C.navyA(0.85); for (let i = 0; i < n; i++){ ctx.beginPath(); ctx.arc(20 + pts[i][0] * (w - 40), 14 + pts[i][1] * (h - 40), 5, 0, Math.PI * 2); ctx.fill(); } } },
+    { text: 'Least squares draws the one line that minimizes the squared vertical misses — the residuals. The slope reads in real units: dollars per walk-score point.',
+      draw(ctx, w, h, t){ const pts = [[0.15, 0.75], [0.3, 0.62], [0.45, 0.55], [0.6, 0.42], [0.75, 0.3], [0.2, 0.68], [0.5, 0.48], [0.85, 0.22], [0.4, 0.58], [0.65, 0.38]]; ctx.fillStyle = C.navyA(0.85); pts.forEach(p => { ctx.beginPath(); ctx.arc(20 + p[0] * (w - 40), 14 + p[1] * (h - 40), 5, 0, Math.PI * 2); ctx.fill(); }); ctx.strokeStyle = C.navy; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(20, 14 + 0.82 * (h - 40) * Math.min(1, 0.82 + 0.2 * t)); ctx.lineTo(20 + t * (w - 40), 14 + (0.82 - 0.72 * t) * (h - 40)); ctx.stroke(); } },
+    { text: 'r squared says how much of the variation the line explains. r of 0.7 sounds strong — but it explains only 49 percent. The rest is everything the line cannot see.',
+      draw(ctx, w, h, t){ SC.big(ctx, w, h, 'r = 0.70  →  r² = 0.49', 'less than half the story explained'); } },
+    { text: 'Leverage: one far-out point can swing the whole line. And correlation is not causation — a fitted line describes association; only an experiment earns a causal claim.',
+      draw(ctx, w, h, t){ const pts = [[0.1, 0.6], [0.18, 0.55], [0.26, 0.5], [0.34, 0.45], [0.42, 0.4], [0.22, 0.52]]; ctx.fillStyle = C.navyA(0.85); pts.forEach(p => { ctx.beginPath(); ctx.arc(20 + p[0] * (w - 40), 14 + p[1] * (h - 40), 5, 0, Math.PI * 2); ctx.fill(); }); ctx.fillStyle = C.brick; ctx.beginPath(); ctx.arc(20 + 0.9 * (w - 40), 14 + (0.45 + 0.35 * t) * (h - 40), 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = C.navy; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(20, 14 + (0.62 - 0.06 * t) * (h - 40)); ctx.lineTo(w - 20, 14 + (0.35 + 0.35 * t) * (h - 40)); ctx.stroke(); } }
+  ],
+  bayes: [
+    { text: 'Start from the base rate: in this market only 1 deal in 20 truly beats pro forma. Before any screening, that rarity is what you know.',
+      draw(ctx, w, h, t){ SC.grid(ctx, w, h, 20, 6, i => (i % 20 === 7 && Math.floor(i / 20) % 2 === 0) ? C.navy : '#dcdfe6', null, t); } },
+    { text: 'A screen flags 90 percent of true winners — but it also false-flags 20 percent of the many, many losers.',
+      draw(ctx, w, h, t){ SC.grid(ctx, w, h, 20, 6, i => (i % 20 === 7 && Math.floor(i / 20) % 2 === 0) ? C.navy : '#dcdfe6', i => t > 0.4 && ((i % 20 === 7 && Math.floor(i / 20) % 2 === 0) || i % 9 === 3), 1); } },
+    { text: 'Now count only the flagged pile: a handful of real winners drowning among false alarms. The screen quadrupled your odds — and four of five flags are still wrong.',
+      draw(ctx, w, h, t){ SC.big(ctx, w, h, 'P(winner | flagged) ≈ 19%', 'up from a 5% base rate — better, not safe'); } },
+    { text: 'That is Bayes’ rule: posterior belief blends the prior with the strength of the evidence. When the thing you hunt is rare, the base rate dominates everything.',
+      draw(ctx, w, h, t){ const y = SC.base(ctx, w, h); const vals = [0.05, 0.19, 0.55]; const labels = ['prior', 'after 1 screen', 'after 2 screens']; const bw = (w - 80) / 3; vals.forEach((v, i) => { const bh = v * (h - 70) * Math.min(1, t * 3 / (i + 1)); ctx.fillStyle = C.navy; ctx.fillRect(40 + i * bw + 8, y - bh, bw - 16, bh); ctx.font = FONTB(11); ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.fillText(labels[i], 40 + (i + 0.5) * bw, y + 6); }); } }
+  ]
+};
+
+/* ---------- Quiz banks ---------- */
+const QUIZZES = {
+  describe: [
+    { q: 'A $9,000 penthouse is added to a building of ~$1,600 rents. What happens?', o: ['Mean and median both jump equally', 'Mean jumps a lot; median barely moves', 'Median jumps more than the mean', 'Neither moves'], a: 1, exp: 'The mean is a balance point every value pulls on; the median only cares about the middle of the sorted list.' },
+    { q: 'Standard deviation is best described as…', o: ['The largest minus smallest value', 'The typical distance of values from the mean', 'Half the IQR', 'The most common value'], a: 1, exp: 'SD is (roughly) the average distance from the mean — the data’s typical wobble.' },
+    { q: 'The mean rent is far above the median rent. The data is probably…', o: ['Left-skewed', 'Symmetric', 'Right-skewed', 'Bimodal'], a: 2, exp: 'A long right tail (a few big values) drags the mean above the median.' },
+    { q: 'Which pair of summaries is most robust to outliers?', o: ['Mean and SD', 'Median and IQR', 'Mean and range', 'Mode and range'], a: 1, exp: 'Median and IQR depend only on the order of values, so extremes can’t drag them.' },
+    { q: 'A histogram of rents shows two separate humps. Best move?', o: ['Report the overall mean', 'Report the overall median', 'Summarize the two groups separately', 'Delete the smaller hump'], a: 2, exp: 'Two humps usually means two mixed populations — one summary number describes neither.' }
+  ],
+  sampling: [
+    { q: 'You survey rents using only units listed on a brokerage site. The main danger is…', o: ['The sample is too small', 'Selection bias — listings aren’t representative', 'Random error', 'Rounding error'], a: 1, exp: 'Listed units skew vacant/renovated. No sample size fixes a frame that misses occupied units.' },
+    { q: 'Increasing sample size reliably reduces…', o: ['Bias', 'Random error', 'Both bias and random error', 'Neither'], a: 1, exp: 'More n shrinks noise like 1/√n. Bias — aiming at the wrong target — stays exactly where it is.' },
+    { q: 'A random sample of 30 units vs a convenience sample of 300. Which usually gives the better estimate of true average rent?', o: ['The 300 — bigger is better', 'The random 30', 'They’re equivalent', 'Neither can work'], a: 1, exp: 'An unbiased noisy estimate beats a precise wrong one. The 300 clusters tightly around the wrong number.' },
+    { q: 'The true average rent of all 80 units is called a…', o: ['Statistic', 'Sample', 'Parameter', 'Posterior'], a: 2, exp: 'Population truths are parameters; numbers computed from samples are statistics.' },
+    { q: 'Judging value-add returns using only deals that successfully sold is…', o: ['Fine if there are many deals', 'Survivorship bias', 'A power problem', 'Regression to the mean'], a: 1, exp: 'The deals that died never make the dataset, so observed returns overstate the strategy.' }
+  ],
+  distributions: [
+    { q: 'For a normal distribution of rents, P(rent = exactly $1,650) is…', o: ['About 50%', 'Depends on σ', 'Zero — only ranges have probability', 'About 68%'], a: 2, exp: 'Continuous probability is area under the curve; a single point has no width, hence no area.' },
+    { q: '“How many of our 40 expiring leases renew?” is best modeled as…', o: ['Normal', 'Binomial', 'Poisson', 'Uniform'], a: 1, exp: 'A count of successes in a fixed number of yes/no trials is binomial.' },
+    { q: '“How many maintenance calls come in this week?” is classic…', o: ['Binomial', 'Normal', 'Poisson', 'None of these'], a: 2, exp: 'Counts of events in a time window, with no fixed number of trials, are Poisson territory.' },
+    { q: 'Holding the range $1,400–$1,800 fixed and increasing σ…', o: ['Increases the probability in the range', 'Decreases it', 'Leaves it unchanged', 'Makes it exactly 95%'], a: 1, exp: 'Wider spread pushes probability out into the tails, so a fixed central range captures less.' },
+    { q: 'Roughly what share of a normal distribution lies within ±1σ of the mean?', o: ['50%', '68%', '95%', '99.7%'], a: 1, exp: 'The 68–95–99.7 rule: one, two, and three sigmas.' }
+  ],
+  clt: [
+    { q: 'Individual deal returns are heavily skewed. The average return of 50 independent deals is approximately…', o: ['Equally skewed', 'Normal', 'Uniform', 'Impossible to say'], a: 1, exp: 'That’s the CLT: averages become bell-shaped regardless of the population’s shape.' },
+    { q: 'Quadrupling the number of deals in a portfolio does what to the standard error of its average?', o: ['Quarters it', 'Halves it', 'Doubles it', 'No effect'], a: 1, exp: 'SE = σ/√n, and √4 = 2.' },
+    { q: 'The CLT is a statement about…', o: ['Individual observations', 'Sample averages', 'Medians only', 'Skewness'], a: 1, exp: 'It tames averages (and sums). Single deals stay as wild as ever.' },
+    { q: 'σ = 20%, n = 25. The standard error of the average is…', o: ['0.8%', '4%', '5%', '20%'], a: 1, exp: '20/√25 = 20/5 = 4.' },
+    { q: '25 buildings that all ride the same submarket cycle diversify…', o: ['Exactly like 25 independent deals', 'Better than independent deals', 'Like far fewer than 25 deals', 'Perfectly'], a: 2, exp: 'σ/√n assumes independence; correlated assets share shocks, so the effective n is smaller.' }
+  ],
+  intervals: [
+    { q: '“95% confidence” means…', o: ['The truth is 95% likely inside this interval', 'The procedure catches the truth in ~95% of repeated samples', '95% of rents fall in the interval', 'The estimate is 95% accurate'], a: 1, exp: 'The 95% describes the long-run hit rate of the method, not any single interval.' },
+    { q: 'Raising the confidence level from 90% to 99%…', o: ['Narrows the interval', 'Widens it', 'Doesn’t change it', 'Requires fewer comps'], a: 1, exp: 'To miss less often you must cast a wider net.' },
+    { q: 'Doubling the number of comps makes intervals about…', o: ['Half as wide', '30% narrower (÷√2)', 'Twice as wide', 'Unchanged'], a: 1, exp: 'Width scales with 1/√n, so 2× the data buys √2 ≈ 1.41× narrower.' },
+    { q: 'Your 95% CI for market rent is [$1,564, $1,762]. Underwriting needs to know if market rent is $1,600 vs $1,700. Conclusion?', o: ['It’s $1,663 — split the difference', 'The survey can’t distinguish them; get more comps', 'It’s $1,600', 'The interval is wrong'], a: 1, exp: 'Both candidate values sit comfortably inside the interval; the data cannot separate them yet.' },
+    { q: 'A narrow interval built from a biased sample is…', o: ['Reliable — narrow means good', 'Precisely wrong', 'Wide', 'Impossible'], a: 1, exp: 'Intervals quantify random error only. Bias (Lesson 02) shifts the whole interval off target.' }
+  ],
+  testing: [
+    { q: 'p = 0.03 means…', o: ['3% chance renovation does nothing', '97% chance it works', 'If renovation did nothing, a gap this large would appear ~3% of the time', 'The lift is $3'], a: 2, exp: 'The p-value is computed assuming the null; it never gives the probability the effect is real.' },
+    { q: 'With zero true effect and α = 0.05, about how many of 100 experiments come back “significant”?', o: ['0', '5', '20', '50'], a: 1, exp: 'That’s exactly what α buys: a 5% false-alarm rate, by construction.' },
+    { q: 'Power increases with…', o: ['Smaller samples', 'More noise', 'Bigger true effects and bigger n', 'A smaller α only'], a: 2, exp: 'Big effects, more units, and less noise all make real lifts easier to detect.' },
+    { q: 'Your renovation test gives p = 0.20 with only 8 units per group. Best conclusion?', o: ['Renovation doesn’t work', 'Renovation works', 'Inconclusive — the test likely lacked power', 'The units were bad'], a: 2, exp: 'Failing to detect is not detecting absence, especially with tiny n. Check power before declaring “no effect.”' },
+    { q: 'With 10,000 units per arm, a $4/month lift comes back p < 0.001. It is…', o: ['Practically important', 'Statistically significant but possibly trivial', 'A false positive', 'Proof of causation elsewhere'], a: 1, exp: 'Huge n detects tiny effects. Significance says “not noise” — the effect size says whether anyone should care.' }
+  ],
+  regression: [
+    { q: 'r = −0.8 between vacancy and rent growth means…', o: ['Vacancy causes low rent growth', 'A strong negative straight-line association', 'No relationship', '80% of points are on the line'], a: 1, exp: 'Strong, negative, linear — and silent about causation.' },
+    { q: 'r² = 0.64 means…', o: ['64% of points fit the line', 'The slope is 0.64', 'The line accounts for 64% of the variance in y', 'r = 0.64'], a: 2, exp: 'r² is variance explained. (And r here is ±0.8.)' },
+    { q: 'A single comp far to the right of all others mostly threatens…', o: ['The median', 'The slope, via leverage', 'The sample size', 'Nothing if r is high'], a: 1, exp: 'Points far from the middle of x pull hardest on the fitted line.' },
+    { q: 'r ≈ 0 guarantees the variables are unrelated.', o: ['True', 'False — the relation could be strong but curved', 'True for large n', 'True if data is normal'], a: 1, exp: 'r measures only straight-line association; a perfect U-shape can score r ≈ 0.' },
+    { q: 'Walk score correlates with rent. Therefore raising a property’s walk score raises its rent.', o: ['Yes — r proves it', 'Not necessarily — association isn’t causation', 'Only if r > 0.9', 'Only with more comps'], a: 1, exp: 'Walkable areas differ in many ways (retail, transit, income). Only an experiment or careful causal design earns that claim.' }
+  ],
+  bayes: [
+    { q: '5% of deals are winners. A screen flags 90% of winners and false-flags 20% of losers. P(winner | flagged) ≈ …', o: ['90%', '70%', '19%', '5%'], a: 2, exp: 'Per 200 deals: 9 true flags vs 38 false flags → 9/47 ≈ 19%.' },
+    { q: 'The “base rate” is…', o: ['The screen’s accuracy', 'How common the thing is before any evidence', 'The false-alarm rate', 'The posterior'], a: 1, exp: 'It’s the prior prevalence — and it dominates when the thing is rare.' },
+    { q: 'Why are most positives false when winners are rare?', o: ['The screen is broken', 'Losers so outnumber winners that even a small false-flag rate produces more false alarms than true hits', 'Sensitivity is too high', 'Randomness'], a: 1, exp: 'A 20% error on 190 losers (38) swamps a 90% hit rate on 10 winners (9).' },
+    { q: 'With a low base rate, the posterior improves most by raising…', o: ['Sensitivity', 'Specificity', 'The number of deals', 'The prior'], a: 1, exp: 'False alarms come from the huge loser pool, so cutting the false-flag rate (raising specificity) helps most.' },
+    { q: 'Bayesian updating combines…', o: ['Two p-values', 'The prior with the strength of the evidence', 'Mean and median', 'Sensitivity and n'], a: 1, exp: 'Posterior ∝ prior × likelihood. New evidence moves you in proportion to how surprising it would be otherwise.' }
+  ],
+  exam: [
+    { q: 'Median household income is usually reported instead of mean income because income is…', o: ['Symmetric', 'Right-skewed', 'Bimodal', 'Uniform'], a: 1, exp: 'A few very large values drag the mean; the median resists them.' },
+    { q: 'Two buildings both average $1,700. Building A’s SD is $40, B’s is $400. Which statement is right?', o: ['They’re equally predictable', 'A’s rents are far more uniform', 'B has higher rents', 'B’s median must be higher'], a: 1, exp: 'Same center, wildly different spread — and spread is the risk.' },
+    { q: 'Doubling a biased sample’s size…', o: ['Halves the bias', 'Leaves the bias untouched', 'Removes it if n > 100', 'Converts it to noise'], a: 1, exp: 'n shrinks random error only. Bias is aim, not wobble.' },
+    { q: 'Analyzing only funds that still exist after 10 years overstates returns because of…', o: ['Selection on the outcome (survivorship)', 'Low power', 'The CLT', 'Overfitting'], a: 0, exp: 'The failures left the dataset — conditioning on survival biases performance upward.' },
+    { q: 'P(a ≤ X ≤ b) for a continuous distribution equals…', o: ['The height of the curve at a', 'The area under the curve from a to b', 'b − a', 'The number of observations'], a: 1, exp: 'Probability is area for continuous quantities.' },
+    { q: 'Of 40 leases each renewing with p = 0.7, the expected number and SD of renewals are about…', o: ['28 and 2.9', '28 and 8.4', '20 and 3', '30 and 1'], a: 0, exp: 'np = 28; √(np(1−p)) = √8.4 ≈ 2.9.' },
+    { q: 'σ = 18%, n = 36. The standard error of the portfolio’s average return is…', o: ['0.5%', '3%', '6%', '18%'], a: 1, exp: '18/√36 = 3.' },
+    { q: 'The CLT explains why normal-based methods work so widely: because most statistics are computed from…', o: ['Raw values', 'Averages and sums', 'Medians', 'Maxima'], a: 1, exp: 'Averages become normal even when raw data isn’t.' },
+    { q: 'A 90% CI vs a 99% CI from the same data — the 99% interval is…', o: ['Narrower', 'Wider', 'Identical', 'More biased'], a: 1, exp: 'Missing less often requires covering more ground.' },
+    { q: 'To cut a confidence interval’s width to a third, you need roughly…', o: ['3× the data', '6× the data', '9× the data', '√3× the data'], a: 2, exp: 'Width ∝ 1/√n, so 1/3 width needs 9× n.' },
+    { q: 'A test of your renovation program yields p = 0.04. This means…', o: ['96% chance the program works', 'Under “no effect,” data this extreme occurs ~4% of the time', 'The lift is significant to tenants', 'The program caused a 4% lift'], a: 1, exp: 'p is a statement about data under the null — not the probability the effect is real.' },
+    { q: 'You test 20 different amenity ideas at α = 0.05, all truly useless. Expected “significant” results:', o: ['0', '1', '5', '19'], a: 1, exp: '20 × 0.05 = 1 false positive on average — why multiple testing needs care.' },
+    { q: 'A regression of rent on square footage gives slope $1.10/sqft with r² = 0.55. The slope means…', o: ['Rent is $1.10', 'Each extra sqft is associated with about $1.10 more rent', 'Square footage causes rent', '55% of units fit'], a: 1, exp: 'Slopes read in units of y per unit of x — and describe association, not cause.' },
+    { q: 'Your fitted line came from comps with 600–900 sqft. Predicting a 2,400 sqft unit from it is…', o: ['Fine — the line is a line', 'Extrapolation — unreliable', 'Interpolation', 'More accurate'], a: 1, exp: 'The model was never shown that region; nothing guarantees the pattern continues.' },
+    { q: '1% of tenants ever skip (base rate). A screening tool flags skippers with 95% sensitivity and 90% specificity. A flagged applicant’s actual skip probability is closest to…', o: ['95%', '50%', '9%', '1%'], a: 2, exp: 'Per 1,000: ~9.5 true flags vs ~99 false flags → 9.5/108.5 ≈ 9%.' },
+    { q: 'The single most transferable habit from this course:', o: ['Trust any p < 0.05', 'Bigger samples fix everything', 'Ask how the data was collected and what the uncertainty is before trusting any number', 'Prefer means to medians'], a: 2, exp: 'Sampling frame, spread, and uncertainty come before any headline statistic.' }
+  ]
+};
+
+/* ---------- Watch-more link sets ---------- */
+const WATCH = {
+  describe: [
+    { label: 'StatQuest — mean, median and mode', q: 'StatQuest mean median mode' },
+    { label: 'Khan Academy — measures of spread (SD & IQR)', q: 'Khan Academy standard deviation interquartile range' }
+  ],
+  sampling: [
+    { label: 'Khan Academy — sampling methods & bias', q: 'Khan Academy sampling methods bias statistics' },
+    { label: 'Veritasium-style — survivorship bias explained', q: 'survivorship bias explained' }
+  ],
+  distributions: [
+    { label: 'StatQuest — the normal distribution', q: 'StatQuest normal distribution clearly explained' },
+    { label: '3Blue1Brown — binomial distributions & probability', q: '3blue1brown binomial distribution' }
+  ],
+  clt: [
+    { label: 'StatQuest — the Central Limit Theorem', q: 'StatQuest central limit theorem' },
+    { label: '3Blue1Brown — but what is the Central Limit Theorem?', q: '3blue1brown central limit theorem' }
+  ],
+  intervals: [
+    { label: 'StatQuest — confidence intervals', q: 'StatQuest confidence intervals clearly explained' },
+    { label: 'Khan Academy — confidence interval interpretation', q: 'Khan Academy confidence interval interpretation' }
+  ],
+  testing: [
+    { label: 'StatQuest — p-values clearly explained', q: 'StatQuest p values clearly explained' },
+    { label: 'StatQuest — power analysis', q: 'StatQuest statistical power' }
+  ],
+  regression: [
+    { label: 'StatQuest — linear regression & least squares', q: 'StatQuest linear regression least squares' },
+    { label: 'Khan Academy — correlation vs causation', q: 'Khan Academy correlation causation' }
+  ],
+  bayes: [
+    { label: '3Blue1Brown — Bayes theorem', q: '3blue1brown bayes theorem' },
+    { label: 'Veritasium — the Bayesian trap', q: 'Veritasium bayesian trap' }
+  ]
+};
+
+/* ---------- Lesson 02 lab: Sampling & Bias ---------- */
+const M7 = (() => {
+  const cv = document.getElementById('cv7');
+  const ASPECT = 0.98;
+  const COLS = 10, ROWS = 8;
+  const rents = [];
+  for (let i = 0; i < COLS * ROWS; i++){
+    const floor = ROWS - 1 - Math.floor(i / COLS);   // row 0 drawn at top = top floor
+    rents.push(1400 + floor * 72 + (((i * 37) % 100) - 50) * 2);
+  }
+  const TRUE_MEAN = mean(rents);
+  let rng = mulberry32(77);
+  let randEst = [], convEst = [], lastCells = [];
+  const nSl = bindSlider('m7-n', v => v, () => {});
+
+  function survey(conv){
+    const n = nSl.get();
+    const pool = [];
+    for (let i = 0; i < rents.length; i++){
+      const floor = ROWS - 1 - Math.floor(i / COLS);
+      if (!conv || floor < 3) pool.push(i);   // convenience: bottom 3 floors only
+    }
+    const picked = [];
+    const copy = [...pool];
+    for (let k = 0; k < Math.min(n, copy.length); k++){
+      picked.push(copy.splice(Math.floor(rng() * copy.length), 1)[0]);
+    }
+    const est = mean(picked.map(i => rents[i]));
+    (conv ? convEst : randEst).push(est);
+    lastCells = picked;
+    return est;
+  }
+
+  function redraw(){
+    const f = fitCanvas(cv, ASPECT);
+    if (!f) return;
+    const { ctx, w, h } = f;
+    // building grid (top 55%)
+    const gridH = h * 0.52;
+    const gw = Math.min((w - 24) / COLS, (gridH - 26) / ROWS);
+    const x0 = (w - gw * COLS) / 2, y0 = 18;
+    ctx.font = FONTB(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('THE BUILDING — 80 UNITS', 12, 2);
+    for (let i = 0; i < rents.length; i++){
+      const a = 0.15 + 0.75 * (rents[i] - 1300) / 800;
+      ctx.fillStyle = C.navyA(a);
+      const cx = x0 + (i % COLS) * gw, cy = y0 + Math.floor(i / COLS) * gw;
+      ctx.fillRect(cx + 1, cy + 1, gw - 2, gw - 2);
+      if (lastCells.includes(i)){
+        ctx.strokeStyle = C.brick;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx + 1.5, cy + 1.5, gw - 3, gw - 3);
+      }
+    }
+    // estimate strips (bottom)
+    const xs = linScale(1300, 2100, 16, w - 16);
+    const stripTop = y0 + gw * ROWS + 14;
+    const axisY = h - 26;
+    const rowRand = stripTop + (axisY - stripTop) * 0.3;
+    const rowConv = stripTop + (axisY - stripTop) * 0.72;
+    ctx.font = FONTB(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.fillText('RANDOM SURVEYS', 12, rowRand - 18);
+    ctx.fillText('LOBBY-FLOOR SURVEYS', 12, rowConv - 18);
+    const strip = (arr, y, color) => {
+      ctx.fillStyle = color;
+      arr.slice(-60).forEach((v, i) => {
+        ctx.beginPath();
+        ctx.arc(xs(clamp(v, 1300, 2100)), y + ((i * 29) % 9 - 4), 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+    strip(randEst, rowRand, C.navyA(0.7));
+    strip(convEst, rowConv, 'rgba(163,66,60,0.75)');
+    vMarker(ctx, xs(TRUE_MEAN), stripTop - 6, axisY, C.carbon, [5, 4], 'truth ' + fmt$(TRUE_MEAN), stripTop + 2);
+    axisX(ctx, xs, axisY, niceTicks(1300, 2100, 4), v => fmt$(v));
+
+    setTile('m7-true', fmt$(TRUE_MEAN));
+    const all = randEst.concat(convEst);
+    setTile('m7-last', all.length ? fmt$(all[all.length - 1]) : '–');
+    setTile('m7-randavg', randEst.length ? fmt$(mean(randEst)) : '–');
+    setTile('m7-convavg', convEst.length ? fmt$(mean(convEst)) : '–');
+  }
+
+  document.getElementById('m7-rand').addEventListener('click', () => { survey(false); redraw(); });
+  document.getElementById('m7-conv').addEventListener('click', () => { survey(true); redraw(); });
+  document.getElementById('m7-rand25').addEventListener('click', () => { for (let i = 0; i < 25; i++) survey(false); redraw(); });
+  document.getElementById('m7-conv25').addEventListener('click', () => { for (let i = 0; i < 25; i++) survey(true); redraw(); });
+  document.getElementById('m7-reset').addEventListener('click', () => { randEst = []; convEst = []; lastCells = []; rng = mulberry32(77); redraw(); });
+
+  return { redraw, onShow: redraw };
+})();
+
+/* ---------- Lesson 08 lab: Bayesian Thinking ---------- */
+const M8 = (() => {
+  const cv = document.getElementById('cv8');
+  const ASPECT = 1.5;
+  const N = 200, COLS = 20, ROWS = 10;
+  const baseSl = bindSlider('m8-base', v => fmtPct(v, 0), () => redraw());
+  const sensSl = bindSlider('m8-sens', v => fmtPct(v, 0), () => redraw());
+  const specSl = bindSlider('m8-spec', v => fmtPct(v, 0), () => redraw());
+
+  function redraw(){
+    const f = fitCanvas(cv, ASPECT);
+    if (!f) return;
+    const { ctx, w, h } = f;
+    const b = baseSl.get(), se = sensSl.get(), sp = specSl.get();
+    const W = Math.round(b * N);
+    const TP = Math.round(se * W);
+    const FP = Math.round((1 - sp) * (N - W));
+    const post = (se * b) / (se * b + (1 - sp) * (1 - b));
+
+    const gw = Math.min((w - 24) / COLS, (h - 40) / ROWS);
+    const x0 = (w - gw * COLS) / 2, y0 = (h - gw * ROWS) / 2 + 6;
+    for (let i = 0; i < N; i++){
+      const isWinner = i < W;
+      const flagged = isWinner ? i < TP : (i - W) < FP;
+      const cx = x0 + (i % COLS) * gw, cy = y0 + Math.floor(i / COLS) * gw;
+      ctx.fillStyle = isWinner ? C.navy : '#dcdfe6';
+      ctx.fillRect(cx + 1, cy + 1, gw - 2, gw - 2);
+      if (flagged){
+        ctx.strokeStyle = C.brick;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx + 2, cy + 2, gw - 4, gw - 4);
+      }
+    }
+    ctx.font = FONTB(10.5);
+    ctx.fillStyle = C.muted;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`${W} WINNERS (NAVY) · ${N - W} LOSERS · OUTLINE = FLAGGED`, 12, 4);
+
+    setTile('m8-post', fmtPct(post, 0));
+    setTile('m8-flagged', String(TP + FP));
+    setTile('m8-tp', String(TP));
+    setTile('m8-fp', String(FP));
+  }
+  return { redraw, onShow: redraw };
+})();
+
+/* ---------- Wire up ---------- */
+const COURSE = [
+  { hash: 'describe', num: '01', title: 'Describing Data', teaser: 'Mean, median, and spread — and why one penthouse skews the average.' },
+  { hash: 'sampling', num: '02', title: 'Sampling & Bias', teaser: 'Why a small random sample beats a big convenient one.' },
+  { hash: 'distributions', num: '03', title: 'Probability Distributions', teaser: 'Normal, binomial, Poisson — probability as area under a shape.' },
+  { hash: 'clt', num: '04', title: 'The Central Limit Theorem', teaser: 'Why portfolio averages behave even when single deals don’t.' },
+  { hash: 'intervals', num: '05', title: 'Confidence Intervals', teaser: 'What “95% confident” actually promises — and how often it misses.' },
+  { hash: 'testing', num: '06', title: 'Hypothesis Testing', teaser: 'An A/B rent test: real lift or noise? p-values, α, and power.' },
+  { hash: 'regression', num: '07', title: 'Correlation & Regression', teaser: 'Fitting the line that misses least — and the outlier that moves it.' },
+  { hash: 'bayes', num: '08', title: 'Bayesian Thinking', teaser: 'Base rates, screens, and why most positives can be false.' },
+  { hash: 'exam', num: '✓', title: 'Final Exam', teaser: '16 questions across the whole course. 80% to complete.' }
+];
+
+function lessonStatus(hash){
+  const parts = [];
+  if (hash !== 'exam') parts.push(Store.explDone(hash) ? '<span class="done">▶ Explainer ✓</span>' : '▶ Explainer');
+  const q = Store.quizBest(hash);
+  if (q){
+    const pass = hash === 'exam' ? q.score / q.total >= 0.8 : q.score / q.total >= 0.6;
+    parts.push((pass ? '<span class="done">' : '<span>') + `Quiz ${q.score}/${q.total}` + (pass ? ' ✓' : '') + '</span>');
+  } else parts.push('Quiz –');
+  return parts.join(' · ');
+}
+function renderProgress(){
+  const fill = document.getElementById('prog-fill');
+  if (!fill) return;
+  let sum = 0;
+  COURSE.forEach(c => {
+    const q = Store.quizBest(c.hash);
+    sum += q ? q.score / q.total : 0;
+  });
+  const pct = Math.round(100 * sum / COURSE.length);
+  fill.style.width = pct + '%';
+  const exam = Store.quizBest('exam');
+  document.getElementById('prog-label').textContent =
+    exam && exam.score / exam.total >= 0.8 ? `Course complete — best exam score ${exam.score}/${exam.total}` : `Course progress: ${pct}%`;
+  document.querySelectorAll('.lc-status').forEach(el => { el.innerHTML = lessonStatus(el.dataset.for); });
+}
+function buildCards(){
+  document.getElementById('cards').innerHTML = COURSE.map(c => `
+    <a class="lesson-card" href="#${c.hash}">
+      <div class="lc-num">${c.num}</div>
+      <div class="lc-body">
+        <div class="lc-title">${c.title}</div>
+        <div class="lc-teaser">${c.teaser}</div>
+        <div class="lc-status" data-for="${c.hash}"></div>
+      </div>
+      <div class="lc-chev">&rsaquo;</div>
+    </a>`).join('');
+}
+
+(function init(){
+  const apis = { m1: M1, m2: M2, m3: M3, m4: M4, m5: M5, m6: M6, m7: M7, m8: M8, m9: {} };
+  const byHash = {};
+  document.querySelectorAll('section.module').forEach(el => { byHash[el.dataset.hash] = el; });
+  COURSE.forEach(c => {
+    const el = byHash[c.hash];
+    if (el) MODULES.push({ hash: c.hash, el, api: apis[el.id] || {} });
+  });
+  buildCards();
+  Object.keys(QUIZZES).forEach(h => {
+    if (h === 'exam') buildQuiz('q-exam', 'exam', QUIZZES.exam, { exam: true });
+    else buildQuiz('q-' + h, h, QUIZZES[h]);
+  });
+  Object.keys(WATCH).forEach(h => buildWatch('w-' + h, WATCH[h]));
+  Object.keys(EXPLAINERS).forEach(h => buildExplainer('x-' + h, h, EXPLAINERS[h]));
+  MODULES.forEach(m => {
+    const x = EXPL[m.hash];
+    if (!x) return;
+    const baseShow = m.api.onShow, baseHide = m.api.onHide;
+    m.api = Object.assign({}, m.api, {
+      onShow(){ if (baseShow) baseShow(); x.show(); },
+      onHide(){ if (baseHide) baseHide(); x.stop(); }
+    });
+  });
+  renderProgress();
   document.querySelectorAll('.navbtn.back').forEach(b => b.addEventListener('click', () => navTo('')));
   document.querySelectorAll('section.module').forEach(el => {
     el.querySelector('.navbtn.prev').addEventListener('click', () => {

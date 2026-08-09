@@ -5,12 +5,13 @@ fully offline once added to your Home Screen:
 
 - **Nine Men's Morris** (`index.html`) — the classic strategy game, vs. the
   computer or pass-and-play.
-- **EHP Stats Lab** (`stats.html`) — an interactive dashboard for learning
-  applied statistics: six hands-on lessons (describing data, probability
+- **EHP Stats Lab** (`stats.html`) — a complete interactive course in applied
+  statistics: eight lessons (describing data, sampling & bias, probability
   distributions, the Central Limit Theorem, confidence intervals, hypothesis
-  testing, correlation & regression) built around rents, returns, and
-  renovations. Drag data points, run simulations, and watch the statistics
-  update live. Open `/stats.html` on the deployed site.
+  testing, correlation & regression, Bayesian thinking), each with an animated
+  explainer (with optional spoken narration), concept notes, a hands-on lab,
+  worked example, pitfalls, and a quiz — plus a final exam. Progress and quiz
+  scores are saved on the device. Open `/stats.html` on the deployed site.
 
 ## Nine Men's Morris
 

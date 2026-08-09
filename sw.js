@@ -1,5 +1,5 @@
 /* Service worker for offline use (Nine Men's Morris + EHP Stats Lab) */
-const CACHE = 'morris-v2';
+const CACHE = 'morris-v3';
 const ASSETS = [
   'index.html',
   'manifest.json',
