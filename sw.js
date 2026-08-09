@@ -1,5 +1,5 @@
-/* Service worker for offline use (Nine Men's Morris + EHP Stats Lab) */
-const CACHE = 'morris-v3';
+/* Service worker for offline use (Nine Men's Morris + EHP Stats Lab + Ace Academy Poker) */
+const CACHE = 'morris-v4';
 const ASSETS = [
   'index.html',
   'manifest.json',
@@ -9,7 +9,12 @@ const ASSETS = [
   'stats-manifest.json',
   'stats-icon.png',
   'stats-icon-192.png',
-  'stats-icon-512.png'
+  'stats-icon-512.png',
+  'poker.html',
+  'poker-manifest.json',
+  'poker-icon.png',
+  'poker-icon-192.png',
+  'poker-icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
