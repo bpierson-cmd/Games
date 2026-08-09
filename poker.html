@@ -1648,10 +1648,18 @@ function countOuts(hole, board) {
   if (board.length < 3 || board.length >= 5) return 0;
   const seen = new Set([...hole, ...board]);
   const curCat = evaluateAny(hole.concat(board)) >> 20;
+  const holeRanks = new Set(hole.map(rankOf));
+  const boardRanks = new Set(board.map(rankOf));
   let outs = 0;
   for (let c = 0; c < 52; c++) {
     if (seen.has(c)) continue;
-    if ((evaluateAny(hole.concat(board, [c])) >> 20) > curCat) outs++;
+    const newCat = evaluateAny(hole.concat(board, [c])) >> 20;
+    if (newCat <= curCat) continue;
+    // A card that only pairs the board improves the category without
+    // improving YOUR hand — don't count it unless it pairs a hole card
+    // or completes a straight or better.
+    if (boardRanks.has(rankOf(c)) && !holeRanks.has(rankOf(c)) && newCat < 4) continue;
+    outs++;
   }
   return outs;
 }
@@ -1754,6 +1762,7 @@ async function runTests(report) {
 
   /* outs */
   ok(countOuts(parseCards("Ah 5h"), parseCards("Kh 8h 2c")) >= 9, "flush draw has ≥9 outs");
+  ok(countOuts(parseCards("2d 3d"), parseCards("7h As 4c")) === 10, "2-3 low: 6 pair outs + 4 wheel gutshots, board pairs don't count");
 
   /* store round-trip */
   const blob = JSON.stringify(Store.d);
@@ -1812,13 +1821,14 @@ const Sound = (() => {
 
 /* ---------- Table rendering (3D) ---------- */
 /* Seat/board coordinates: seat = % of .table3d plane, cards/bet = % of .felt plane */
+/* Rows (felt %): top cards 19 · top bet 30 · side bets 37 · board 47.5 · side bets 60 · human cards 72 · human bet 61 */
 const POS = [
-  { seat: [50, 92], cards: [50, 74], bet: [50, 63] },   // 0 human, bottom
-  { seat: [10, 76], cards: [24, 69], bet: [35, 60] },
-  { seat: [10, 30], cards: [24, 34], bet: [35, 42] },
+  { seat: [50, 88], cards: [50, 72], bet: [50, 61] },   // 0 human, bottom
+  { seat: [10, 76], cards: [24, 69], bet: [34, 59] },
+  { seat: [10, 30], cards: [24, 33], bet: [33, 37] },
   { seat: [50, 8],  cards: [50, 19], bet: [50, 30] },
-  { seat: [90, 30], cards: [76, 34], bet: [65, 42] },
-  { seat: [90, 76], cards: [76, 69], bet: [65, 60] }
+  { seat: [90, 30], cards: [76, 33], bet: [67, 37] },
+  { seat: [90, 76], cards: [76, 69], bet: [66, 59] }
 ];
 const BOARD_Y = 47.5;
 const DECK_POS = [50, 47.5];
