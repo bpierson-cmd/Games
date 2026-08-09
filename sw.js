@@ -1,10 +1,15 @@
-/* Service worker for offline play */
-const CACHE = 'morris-v1';
+/* Service worker for offline use (Nine Men's Morris + EHP Stats Lab) */
+const CACHE = 'morris-v2';
 const ASSETS = [
   'index.html',
   'manifest.json',
   'icon-192.png',
-  'icon-512.png'
+  'icon-512.png',
+  'stats.html',
+  'stats-manifest.json',
+  'stats-icon.png',
+  'stats-icon-192.png',
+  'stats-icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {

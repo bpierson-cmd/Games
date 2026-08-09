@@ -1,18 +1,34 @@
-# Nine Men's Morris
+# Games
+
+Two self-contained web apps, both touch-friendly, installable on an iPhone, and
+fully offline once added to your Home Screen:
+
+- **Nine Men's Morris** (`index.html`) — the classic strategy game, vs. the
+  computer or pass-and-play.
+- **EHP Stats Lab** (`stats.html`) — an interactive dashboard for learning
+  applied statistics: six hands-on lessons (describing data, probability
+  distributions, the Central Limit Theorem, confidence intervals, hypothesis
+  testing, correlation & regression) built around rents, returns, and
+  renovations. Drag data points, run simulations, and watch the statistics
+  update live. Open `/stats.html` on the deployed site.
+
+## Nine Men's Morris
 
 A polished, touch-friendly **Nine Men's Morris** game that runs in the browser and
 plays great on an iPhone. Play against the computer (three difficulty levels) or
 pass-and-play with a friend on the same device. **Works fully offline** once added
 to your Home Screen.
 
-## Play on your iPhone (offline)
+## Install on your iPhone (offline)
 
-1. Open the game's URL in **Safari** on your iPhone.
+1. Open the app's URL in **Safari** on your iPhone (`/` for the game,
+   `/stats.html` for the Stats Lab).
 2. Tap the **Share** button → **Add to Home Screen**.
 3. Launch it from the new icon — it opens fullscreen, no browser chrome, and
    **works with no internet connection** (it's cached as a Progressive Web App).
+   Each app installs as its own icon.
 
-You can also just play it in any browser without installing.
+You can also just use either app in any browser without installing.
 
 ## How to play
 
@@ -35,13 +51,16 @@ change opponent/difficulty.
 ## Files
 
 - `index.html` — the entire game (rules, AI, and UI in one self-contained file)
-- `sw.js` — service worker that caches the game for offline play
-- `manifest.json` — PWA metadata (name, icons, standalone display)
-- `icon-*.png` — app icons
+- `stats.html` — the entire EHP Stats Lab (lessons, simulations, charts, fonts,
+  and logo in one self-contained file — works even from `file://`)
+- `sw.js` — service worker that caches both apps for offline use
+- `manifest.json` / `stats-manifest.json` — PWA metadata for each app
+- `icon-*.png` / `stats-icon-*.png` — app icons
 
 ## Running locally
 
-It's just static files — open `index.html` directly, or serve the folder:
+It's just static files — open `index.html` or `stats.html` directly, or serve
+the folder:
 
 ```sh
 python3 -m http.server 8000
