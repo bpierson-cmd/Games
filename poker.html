@@ -614,7 +614,7 @@ details.math p { margin-top: 8px; }
       <li><b>Suited connectors</b> — like <span class="mini-cards" data-cards="8h 7h"></span> or <span class="mini-cards" data-cards="6s 5s"></span>. They flop straights, flushes, and big draws. Speculative: they love late position and multiway pots.</li>
       <li><b>Trash</b> — unconnected, unsuited junk like <span class="mini-cards" data-cards="9d 3c"></span>. About half of all hands. Fold them, from everywhere, every time.</li>
     </ul>
-    <p>The classic rule: <b>play tighter early, wider late.</b> UTG you're first in with five players behind who might wake up with a monster — open only your best ~15-18% of hands. On the button, with just two blinds left to beat and a positional edge every street, you can profitably open 40-50%. The same T♠9♠ that's a clear fold UTG is a standard raise on the button. The hand didn't change; your seat did.</p>
+    <p>The classic rule: <b>play tighter early, wider late.</b> UTG you're first in with five players behind who might wake up with a monster — open only your best ~15-18% of hands. On the button, with just two blinds left to beat and a positional edge every street, you can profitably open 40-50%. The same 10♠9♠ that's a clear fold UTG is a standard raise on the button. The hand didn't change; your seat did.</p>
   </div>
 
   <span class="sec-badge">Explore: Opening ranges by seat</span>
@@ -1093,6 +1093,7 @@ const rankOf = (c) => c >> 2;
 const suitOf = (c) => c & 3;
 const isRed = (c) => (c & 3) === 1 || (c & 3) === 2;
 const cardStr = (c) => RANK_CHARS[c >> 2] + SUIT_CHARS[c & 3];
+const rankLabel = (c) => (c >> 2) === 8 ? "10" : RANK_CHARS[c >> 2]; // display "10", not "T"
 const mkCard = (rankChar, suitChar) => (RANK_CHARS.indexOf(rankChar) << 2) | "shdc".indexOf(suitChar);
 function parseCards(str) { return str.trim().split(/\s+/).map(s => mkCard(s[0].toUpperCase(), s[1].toLowerCase())); }
 function newDeck() { const d = []; for (let i = 0; i < 52; i++) d.push(i); return d; }
@@ -1839,7 +1840,7 @@ function makeCardEl(card, cw) {
   const front = document.createElement("div");
   front.className = "pc-face pc-front" + (card !== null && isRed(card) ? " red" : "");
   if (card !== null) {
-    front.innerHTML = `<div class="pc-rank">${RANK_CHARS[card >> 2]}<small>${SUIT_CHARS[card & 3]}</small></div><div class="pc-pip">${SUIT_CHARS[card & 3]}</div>`;
+    front.innerHTML = `<div class="pc-rank">${rankLabel(card)}<small>${SUIT_CHARS[card & 3]}</small></div><div class="pc-pip">${SUIT_CHARS[card & 3]}</div>`;
   }
   inner.appendChild(back); inner.appendChild(front); el.appendChild(inner);
   return el;
@@ -2229,7 +2230,7 @@ function renderMyCards() {
   for (const c of p.hole) {
     const d = document.createElement("div");
     d.className = "bigcard" + (isRed(c) ? " red" : "");
-    d.innerHTML = `<div class="pc-rank">${RANK_CHARS[c >> 2]}<small>${SUIT_CHARS[c & 3]}</small></div><div class="pc-pip">${SUIT_CHARS[c & 3]}</div>`;
+    d.innerHTML = `<div class="pc-rank">${rankLabel(c)}<small>${SUIT_CHARS[c & 3]}</small></div><div class="pc-pip">${SUIT_CHARS[c & 3]}</div>`;
     wrap.appendChild(d);
   }
   renderMyHandName();
@@ -2381,16 +2382,16 @@ const QUIZZES = {
     { q: "You hold K♥K♦ and the board is A♠ A♦ 7♣ 7♥ 2♠. What is your best five-card hand?",
       o: ["Two pair, aces and sevens", "Two pair, aces and kings with a seven kicker", "A full house", "Three pair — aces, kings, and sevens"],
       a: 1, exp: "Only five cards play, so 'three pair' doesn't exist. Your best five are A-A-K-K-7, which beats the board's A-A-7-7-K." },
-    { q: "The board is A♠ K♠ Q♠ J♠ T♠ — a royal flush — and you hold 7♦ 2♣. What happens?",
+    { q: "The board is A♠ K♠ Q♠ J♠ 10♠ — a royal flush — and you hold 7♦ 2♣. What happens?",
       o: ["You win — you acted first", "Whoever holds the highest hole card wins", "You lose — 7-2 is the worst hand", "Split pot — everyone plays the board"],
       a: 3, exp: "Your best five cards are the board itself, and the same is true for everyone. All remaining players chop the pot." },
     { q: "You hold 5♦ 5♣ on a final board of 9♠ 9♥ K♦ K♣ A♠. What's your hand?",
       o: ["The board: kings and nines with an ace kicker", "Two pair, kings and fives", "Three pair", "Fives full of kings"],
       a: 0, exp: "K-K-9-9-A off the board beats any five you could include your 5s in — K-K-9-9-A outranks K-K-5-5-A and 9-9-5-5-A. Your fives are counterfeited." },
-    { q: "You hold A♦J♦, your opponent holds A♥T♥, board A♣ 8♦ 8♠ 3♥ 2♣. Result?",
+    { q: "You hold A♦J♦, your opponent holds A♥10♥, board A♣ 8♦ 8♠ 3♥ 2♣. Result?",
       o: ["Split pot — identical two pair", "You win — your jack kicker plays", "Your opponent wins — the hearts are live", "You win — three pair beats two pair"],
       a: 1, exp: "Both hold aces and eights, so the fifth card decides: A-A-8-8-J beats A-A-8-8-T. Kicker battles on paired boards are where big pots change hands." },
-    { q: "Player 1 holds Q♥J♥, Player 2 holds 9♣ 9♦, and the board runs out 9♠ T♥ J♠ Q♦ K♥. Who wins?",
+    { q: "Player 1 holds Q♥J♥, Player 2 holds 9♣ 9♦, and the board runs out 9♠ 10♥ J♠ Q♦ K♥. Who wins?",
       o: ["Player 1 — two pair, queens and jacks", "Player 2 — three nines", "Split pot — the board straight is the best five cards for both", "Player 1 — a higher straight"],
       a: 2, exp: "The board itself is a nine-to-king straight, which beats P2's trips and P1's two pair. Neither player can build a better five cards, so they chop." },
     { q: "Board: Q♠ Q♦ 6♥ 6♣ 2♠. You hold A♣K♣; your opponent holds 7♦ 7♣. Who wins?",
@@ -2412,8 +2413,8 @@ const QUIZZES = {
       o: ["You act with more information than everyone else", "The button is dealt better cards", "You automatically win the blinds", "You can't be raised when you act last"],
       a: 0, exp: "You see every opponent's decision before making yours, on every street. Same cards, better information, better decisions." },
     { q: "Which hand is a standard fold under the gun but a standard raise on the button?",
-      o: ["A♦K♦", "Q♠Q♥", "T♠ 9♠", "7♦ 2♣"],
-      a: 2, exp: "T♠9♠ is too weak to open with five players behind you, but a clear raise on the button. AKs and QQ open everywhere; 72o opens nowhere." },
+      o: ["A♦K♦", "Q♠Q♥", "10♠ 9♠", "7♦ 2♣"],
+      a: 2, exp: "10♠9♠ is too weak to open with five players behind you, but a clear raise on the button. AKs and QQ open everywhere; 72o opens nowhere." },
     { q: "K♠Q♠, A♦J♣, and K♥J♥ all belong to which hand family?",
       o: ["Suited connectors", "Broadways", "Premium pairs", "Speculative trash"],
       a: 1, exp: "Two cards ten-or-higher are broadways — hands that make strong top pairs and the biggest straights." },
@@ -2499,7 +2500,7 @@ const QUIZZES = {
 
   postflop: [
     { q: "Which of these flops is the DRIEST?",
-      o: ["K♠ 7♦ 2♣", "9♥ 8♥ 7♥", "J♠ T♠ 9♦", "6♦ 5♦ 4♦"],
+      o: ["K♠ 7♦ 2♣", "9♥ 8♥ 7♥", "J♠ 10♠ 9♦", "6♦ 5♦ 4♦"],
       a: 0, exp: "K♠7♦2♣ has no flush draw, no straight draw, and disconnected ranks — whoever was ahead preflop is still ahead. The others are soaked in straights, flushes, and draws." },
     { q: "The flop comes A♠ K♦ Q♥ after you raised preflop and the big blind called. Who has the range advantage?",
       o: ["The big blind caller", "Neither — it's neutral", "Whoever has position", "You — the preflop raiser"],
@@ -2618,7 +2619,7 @@ const QUIZZES = {
   ],
 
   exam: [
-    { q: "You hold A♣2♦, your opponent holds T♠9♠, and the board reads K♥ K♦ 8♠ 8♣ 9♥. Who wins?",
+    { q: "You hold A♣2♦, your opponent holds 10♠9♠, and the board reads K♥ K♦ 8♠ 8♣ 9♥. Who wins?",
       o: ["You — the ace kicker plays with the board's two pair", "Your opponent — his 9 makes kings and nines, beating your kings and eights", "Split — both players play the board", "You — three pair with the ace"],
       a: 1, exp: "His nine upgrades the second pair: K-K-9-9-T beats your K-K-8-8-A. Two pair is compared pair-by-pair before kickers ever matter — a classic counterfeit trap." },
     { q: "The pot is $120 and your opponent bets $60 on the river. What equity do you need to call profitably?",
@@ -2640,7 +2641,7 @@ const QUIZZES = {
       o: ["9♠9♥", "A♦J♦", "K♥Q♥", "A♠K♠"],
       a: 3, exp: "Against a tight UTG range, value 3-bets are roughly QQ+ and AK. Hands like 99, AJs, and KQs play better as calls (or folds) — 3-bet them and you mostly get action from hands that dominate you." },
     { q: "As the preflop raiser against a big blind caller, which flop lets you c-bet small with nearly your ENTIRE range?",
-      o: ["A♦ K♠ 3♣", "8♥ 7♥ 6♥", "6♣ 5♣ 4♣", "J♥ T♥ 9♥"],
+      o: ["A♦ K♠ 3♣", "8♥ 7♥ 6♥", "6♣ 5♣ 4♣", "J♥ 10♥ 9♥"],
       a: 0, exp: "A♦K♠3♣ is dry and crushes the raiser's range — the caller would have 3-bet the big AK/AA/KK hands you still hold. Small bets with everything; the wet middling boards favor the caller." },
     { q: "You bluff exactly pot on the river. What fold frequency do you need to break even?",
       o: ["33%", "50%", "40%", "67%"],
@@ -2834,7 +2835,7 @@ function makeDrill(rootId, drillId, opts) {
 function cardsRow(cards, label) {
   const cs = typeof cards === "string" ? parseCards(cards) : cards;
   return `<div class="drill-cards">${label ? `<span class="dc-label">${label}</span>` : ""}${cs.map(c =>
-    `<span class="dc${isRed(c) ? " red" : ""}"><span class="pc-rank">${RANK_CHARS[c >> 2]}<small>${SUIT_CHARS[c & 3]}</small></span><span class="pc-pip">${SUIT_CHARS[c & 3]}</span></span>`).join("")}</div>`;
+    `<span class="dc${isRed(c) ? " red" : ""}"><span class="pc-rank">${rankLabel(c)}<small>${SUIT_CHARS[c & 3]}</small></span><span class="pc-pip">${SUIT_CHARS[c & 3]}</span></span>`).join("")}</div>`;
 }
 
 /* ---------- Range charts ---------- */
@@ -3217,7 +3218,7 @@ function renderMiniCards(root) {
     if (el.dataset.done) return;
     el.dataset.done = "1";
     el.innerHTML = parseCards(el.dataset.cards).map(c =>
-      `<span class="mc${isRed(c) ? " red" : ""}">${RANK_CHARS[c >> 2]}${SUIT_CHARS[c & 3]}</span>`).join("");
+      `<span class="mc${isRed(c) ? " red" : ""}">${rankLabel(c)}${SUIT_CHARS[c & 3]}</span>`).join("");
   });
 }
 function buildLessonCards() {
