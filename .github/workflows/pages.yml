@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/nine-mens-morris-game-u0n6ue]
   workflow_dispatch:
 
 # Allow the workflow to publish to Pages
