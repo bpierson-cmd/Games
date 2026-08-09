@@ -1,0 +1,16 @@
+{
+  "name": "EHP Stats Lab",
+  "short_name": "Stats Lab",
+  "description": "Six interactive lessons in applied statistics",
+  "start_url": "stats.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#18223b",
+  "theme_color": "#18223b",
+  "icons": [
+    { "src": "stats-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "stats-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "stats-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

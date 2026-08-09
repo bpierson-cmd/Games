@@ -28,6 +28,10 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Create the Pages site on first run instead of failing if it
+          # was never enabled in the repo settings
+          enablement: true
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
